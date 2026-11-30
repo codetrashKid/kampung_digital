@@ -75,3 +75,4 @@ Web berjalan di Vercel, database di layanan Postgres terkelola yang punya paket 
 | `0005_app_releases.sql` | Tabel `app_releases` dan tipe `app_platform` (rilis aplikasi mobile; global, tanpa `community_id`) |
 | `0006_residents.sql` | `invite_codes` (kode undangan), `residents` (profil warga per lingkungan, persetujuan data), `auth_attempts` (pembatasan percobaan login; hanya hash) |
 | `0007_chat.sql` | `chat_channels` (saluran sistem + grup), `chat_members` (keanggotaan grup, penanda dibaca), `chat_messages` (kursor `seq`), `chat_message_reports`; tipe `chat_channel_kind` |
+| `0008_chat_group_code.sql` | `chat_channels.join_code` (kode gabung grup, unik) |

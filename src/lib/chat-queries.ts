@@ -157,3 +157,105 @@ export async function reportMessage(communityId: string, messageId: string, repo
     values (${communityId}, ${messageId}, ${reporterId})
     on conflict (message_id, reporter_id) do nothing`;
 }
+
+// ---------- Grup ----------
+
+export type GroupMember = { user_id: string; name: string; is_owner: boolean };
+export type GroupInfo = { id: string; name: string; owner_id: string | null; join_code: string | null; members: GroupMember[] };
+
+export async function countOwnedGroups(communityId: string, userId: string): Promise<number> {
+  const sql = getDb();
+  const [row] = await sql<{ n: number }[]>`
+    select count(*)::int as n from chat_channels
+    where community_id = ${communityId} and kind = 'grup' and created_by = ${userId} and deleted_at is null`;
+  return row.n;
+}
+
+/** Membuat grup; pembuat otomatis menjadi anggota dan pemilik. Kode gabung dibuat acak. */
+export async function createGroup(communityId: string, userId: string, name: string, joinCode: string): Promise<{ id: string; name: string; join_code: string }> {
+  const sql = getDb();
+  return sql.begin(async (tx) => {
+    const [g] = await tx<{ id: string; name: string; join_code: string }[]>`
+      insert into chat_channels (community_id, kind, name, created_by, join_code)
+      values (${communityId}, 'grup', ${name}, ${userId}, ${joinCode})
+      returning id, name, join_code`;
+    await tx`insert into chat_members (channel_id, user_id, community_id) values (${g.id}, ${userId}, ${communityId})`;
+    return g;
+  });
+}
+
+/** Gabung ke grup lewat kode. Hasil: grup, atau "penuh", atau null bila kode tidak cocok. */
+export async function joinGroupByCode(
+  communityId: string,
+  userId: string,
+  code: string,
+  maxMembers: number,
+): Promise<{ id: string; name: string } | "penuh" | null> {
+  const sql = getDb();
+  const [g] = await sql<{ id: string; name: string }[]>`
+    select id, name from chat_channels
+    where community_id = ${communityId} and kind = 'grup' and join_code = ${code} and deleted_at is null`;
+  if (!g) return null;
+  const [already] = await sql`select 1 from chat_members where channel_id = ${g.id} and user_id = ${userId}`;
+  if (already) return g;
+  const rows = await sql`
+    insert into chat_members (channel_id, user_id, community_id)
+    select ${g.id}, ${userId}, ${communityId}
+    where (select count(*) from chat_members where channel_id = ${g.id}) < ${maxMembers}
+    on conflict do nothing returning user_id`;
+  return rows.length ? g : "penuh";
+}
+
+/** Info grup dan anggotanya; null bila bukan grup di lingkungan ini. Pemanggil wajib sudah memeriksa akses. */
+export async function getGroupInfo(communityId: string, channelId: string): Promise<GroupInfo | null> {
+  const sql = getDb();
+  const [g] = await sql<{ id: string; name: string; created_by: string | null; join_code: string | null }[]>`
+    select id, name, created_by, join_code from chat_channels
+    where id = ${channelId} and community_id = ${communityId} and kind = 'grup' and deleted_at is null`;
+  if (!g) return null;
+  const members = await sql<{ user_id: string; name: string }[]>`
+    select cm.user_id, coalesce(nullif(u.full_name, ''), 'Warga') as name
+    from chat_members cm join users u on u.id = cm.user_id
+    where cm.channel_id = ${channelId} and cm.community_id = ${communityId}
+    order by cm.joined_at`;
+  return {
+    id: g.id,
+    name: g.name,
+    owner_id: g.created_by,
+    join_code: g.join_code,
+    members: members.map((m) => ({ ...m, is_owner: m.user_id === g.created_by })),
+  };
+}
+
+/**
+ * Keluar dari grup (atau dikeluarkan). Bila pemilik keluar, kepemilikan pindah ke anggota terlama;
+ * bila tidak ada anggota tersisa, grup dihapus (soft delete) dan kodenya tidak berlaku lagi.
+ */
+export async function removeGroupMember(communityId: string, channelId: string, userId: string): Promise<boolean> {
+  const sql = getDb();
+  return sql.begin(async (tx) => {
+    const removed = await tx`
+      delete from chat_members cm using chat_channels c
+      where cm.channel_id = ${channelId} and cm.user_id = ${userId} and c.id = cm.channel_id
+        and c.community_id = ${communityId} and c.kind = 'grup' returning cm.user_id`;
+    if (!removed.length) return false;
+    const [next] = await tx<{ user_id: string }[]>`
+      select user_id from chat_members where channel_id = ${channelId} order by joined_at limit 1`;
+    if (!next) {
+      await tx`update chat_channels set deleted_at = now(), join_code = null where id = ${channelId} and community_id = ${communityId}`;
+    } else {
+      await tx`
+        update chat_channels set created_by = ${next.user_id}
+        where id = ${channelId} and community_id = ${communityId} and created_by = ${userId}`;
+    }
+    return true;
+  });
+}
+
+export async function setGroupJoinCode(communityId: string, channelId: string, code: string): Promise<boolean> {
+  const sql = getDb();
+  const rows = await sql`
+    update chat_channels set join_code = ${code}
+    where id = ${channelId} and community_id = ${communityId} and kind = 'grup' and deleted_at is null returning id`;
+  return rows.length > 0;
+}

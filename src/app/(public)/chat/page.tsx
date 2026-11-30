@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import GroupTools from "@/components/GroupTools";
 import Icon from "@/components/Icon";
 import { requireMember } from "@/lib/auth";
 import { ensureDefaultChannels, listMyChannels } from "@/lib/chat-queries";
@@ -23,7 +24,7 @@ export default async function ChatListPage() {
         {channels.map((c) => (
           <li key={c.id}>
             <Link href={`/chat/${c.id}`} className="chat-item">
-              <Icon name={c.staff_only_write ? "megaphone" : "chat"} size={24} />
+              <Icon name={c.staff_only_write ? "megaphone" : c.kind === "grup" ? "users" : "chat"} size={24} />
               <span className="chat-item-main">
                 <strong>{c.name}</strong>
                 <small>{c.last_message_preview ?? (c.staff_only_write ? "Pengumuman dari pengurus" : "Belum ada pesan")}</small>
@@ -36,6 +37,7 @@ export default async function ChatListPage() {
           </li>
         ))}
       </ul>
+      <GroupTools />
     </div>
   );
 }

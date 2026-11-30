@@ -33,7 +33,10 @@ export default async function ChatRoomPage({ params }: Props) {
   return (
     <div className="narrow">
       <p className="crumb"><Link href="/chat">← Semua percakapan</Link></p>
-      <h1>{channel.name}</h1>
+      <div className="cta-row">
+        <h1>{channel.name}</h1>
+        {channel.kind === "grup" && <Link href={`/chat/${id}/info`} className="btn btn-light btn-sm">Info grup</Link>}
+      </div>
       <ChatRoom channelId={id} initial={initial} me={user.id} staff={staff} canWrite={canWriteChannel(channel, staff)} />
     </div>
   );

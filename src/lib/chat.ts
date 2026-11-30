@@ -1,5 +1,6 @@
 // Logika murni chat: validasi pesan, kursor, dan hak akses. Tanpa database.
-import type { Result } from "./validation";
+import { normalizeInviteCode } from "./resident";
+import { lengthError, type Result } from "./validation";
 
 export const MAX_MESSAGE_LENGTH = 2000;
 export const MAX_MESSAGES_PER_MINUTE = 10;
@@ -53,4 +54,31 @@ export function canDeleteMessage(actorId: string, staff: boolean, senderId: stri
 
 export function isRateLimited(recentCount: number): boolean {
   return recentCount >= MAX_MESSAGES_PER_MINUTE;
+}
+
+// ---------- Grup ----------
+
+export const MAX_OWNED_GROUPS = 5;
+export const MAX_GROUP_MEMBERS = 100;
+/** Kode gabung salah per warga dalam 60 menit (mencegah tebak-tebakan kode). */
+export const GROUP_CODE_THROTTLE = { max: 8, windowMinutes: 60 } as const;
+export const GROUP_CODE_ERROR = "Kode grup tidak valid atau grup sudah tidak ada.";
+
+/** Nama grup: 3 sampai 60 karakter, spasi berlebih dirapikan. */
+export function parseGroupName(raw: unknown): Result<string> {
+  if (typeof raw !== "string") return { ok: false, errors: ["Nama grup wajib diisi."] };
+  // eslint-disable-next-line no-control-regex
+  const name = raw.replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim();
+  const err = lengthError("Nama grup", name, 3, 60);
+  return err ? { ok: false, errors: [err] } : { ok: true, value: name };
+}
+
+/** Kode gabung grup (format sama dengan kode undangan); null bila bentuknya tidak sah. */
+export function parseGroupCode(raw: unknown): string | null {
+  return typeof raw === "string" ? normalizeInviteCode(raw) : null;
+}
+
+/** Hanya pembuat (atau pewaris setelah pembuat keluar) yang mengelola grup. Pengurus tidak membaca/mengelola grup privat. */
+export function canManageGroup(actorId: string, ownerId: string | null): boolean {
+  return ownerId !== null && ownerId === actorId;
 }

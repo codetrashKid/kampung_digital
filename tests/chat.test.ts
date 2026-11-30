@@ -71,3 +71,25 @@ describe("hak akses chat", () => {
     expect(isRateLimited(MAX_MESSAGES_PER_MINUTE)).toBe(true);
   });
 });
+
+import { canManageGroup, parseGroupCode, parseGroupName } from "@/lib/chat";
+
+describe("grup", () => {
+  it("parseGroupName merapikan spasi dan membatasi panjang", () => {
+    expect(parseGroupName("  Arisan   Blok C ")).toEqual({ ok: true, value: "Arisan Blok C" });
+    expect(parseGroupName("ab").ok).toBe(false);
+    expect(parseGroupName("x".repeat(61)).ok).toBe(false);
+    expect(parseGroupName(null).ok).toBe(false);
+    expect(parseGroupName("Ronda\u0000Malam")).toEqual({ ok: true, value: "Ronda Malam" });
+  });
+  it("parseGroupCode menerima format berstrip/huruf kecil, menolak yang tidak sah", () => {
+    expect(parseGroupCode("abcd-efgh")).toBe("ABCDEFGH");
+    expect(parseGroupCode("ABCDEFG0")).toBeNull();
+    expect(parseGroupCode(12345678)).toBeNull();
+  });
+  it("hanya pemilik yang mengelola grup", () => {
+    expect(canManageGroup("a", "a")).toBe(true);
+    expect(canManageGroup("a", "b")).toBe(false);
+    expect(canManageGroup("a", null)).toBe(false);
+  });
+});
