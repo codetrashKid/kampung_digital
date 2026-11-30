@@ -127,6 +127,25 @@ export async function getMyAccount(communityId: string, userId: string): Promise
   return rows[0] ?? null;
 }
 
+export type DirectoryEntry = { user_id: string; full_name: string; address_block: string | null };
+
+/**
+ * Direktori warga: hanya warga aktif yang setuju tampil (`show_in_directory`), dan hanya nama + blok.
+ * Nomor HP, nomor rumah, dan RT/RW tidak pernah ikut. `q` harus sudah lewat `parseDirectoryQuery`.
+ */
+export async function listDirectory(communityId: string, q: string, limit: number): Promise<DirectoryEntry[]> {
+  const sql = getDb();
+  return sql<DirectoryEntry[]>`
+    select u.id as user_id, u.full_name, r.address_block
+    from community_members m
+    join users u on u.id = m.user_id and u.deleted_at is null
+    join residents r on r.community_id = m.community_id and r.user_id = m.user_id
+    where m.community_id = ${communityId} and m.status = 'active' and r.show_in_directory = true
+      ${q ? sql`and (u.full_name ilike ${"%" + q + "%"} or r.address_block ilike ${"%" + q + "%"})` : sql``}
+    order by u.full_name
+    limit ${limit}`;
+}
+
 export async function updateMyProfile(communityId: string, userId: string, v: ProfileInput): Promise<void> {
   const sql = getDb();
   await sql`

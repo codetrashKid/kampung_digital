@@ -1,4 +1,21 @@
 import { describe, expect, it } from "vitest";
+import { parseDirectoryQuery } from "@/lib/resident";
+
+describe("parseDirectoryQuery", () => {
+  it("memangkas, merapikan spasi, dan membatasi 60 karakter", () => {
+    expect(parseDirectoryQuery("  Budi   Santoso ")).toBe("Budi Santoso");
+    expect(parseDirectoryQuery("a".repeat(100))).toHaveLength(60);
+  });
+  it("menetralkan wildcard LIKE agar tidak mencocokkan semua baris", () => {
+    expect(parseDirectoryQuery("100%")).toBe("100\\%");
+    expect(parseDirectoryQuery("a_b")).toBe("a\\_b");
+    expect(parseDirectoryQuery("a\\b")).toBe("a\\\\b");
+  });
+  it("bukan teks menjadi string kosong", () => {
+    expect(parseDirectoryQuery(undefined)).toBe("");
+    expect(parseDirectoryQuery(["x"])).toBe("");
+  });
+});
 import {
   canChangeRoles,
   canManageMember,

@@ -36,7 +36,7 @@ export default async function PublicLayout({ children }: { children: React.React
             <Link href="/usaha">Cari usaha</Link>
             <Link href="/laporan">Laporan warga</Link>
             <Link href="/lapor">Lapor ke pengurus</Link>
-            {loggedIn ? <><Link href="/chat">Chat warga</Link><Link href="/akun">Akun saya</Link></> : <><Link href="/masuk">Masuk warga</Link><Link href="/daftar">Daftar warga</Link></>}
+            {loggedIn ? <><Link href="/chat">Chat warga</Link><Link href="/direktori">Direktori warga</Link><Link href="/akun">Akun saya</Link></> : <><Link href="/masuk">Masuk warga</Link><Link href="/daftar">Daftar warga</Link></>}
             <Link href="/privasi">Kebijakan privasi</Link>
             <Link href="/admin">Masuk pengurus</Link>
           </div>

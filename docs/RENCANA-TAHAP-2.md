@@ -65,7 +65,7 @@ Backend dan web:
 - [x] Halaman `/akun`: ubah data sendiri, ganti sandi, hapus akun (anonimisasi, konfirmasi sandi).
 - [x] CMS "Data warga" (daftar, cari, filter, detail, tangguhkan/aktifkan, ubah peran sesuai hak) dan "Kode undangan" (buat, salin kode/tautan, nonaktifkan); pembukaan detail warga dicatat (`resident.view`).
 - [ ] Ekspor data warga terbatas (belum).
-- [ ] Halaman **direktori warga** (hanya untuk warga login; menampilkan nama + blok bagi yang setuju). Kolom `show_in_directory` sudah ada, halamannya belum.
+- [x] Halaman **direktori warga** `/direktori` (30 Nov 2026; hanya untuk warga login; nama + blok bagi yang setuju, dengan pencarian). Query diuji terhadap database asli; belum diklik di browser.
 - [x] Halaman `/privasi` (draf; perlu ditinjau pihak yang paham hukum sebelum dipakai warga sungguhan).
 - [x] Tes unit (validasi, kode undangan, hak kelola, pembatasan laju; total 112) dan uji end-to-end di Chrome terhadap Supabase.
 

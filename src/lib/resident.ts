@@ -205,6 +205,13 @@ export function canManageMember(
   return target.role === "warga" || target.role === "penjual"; // pengurus
 }
 
+/** Kata kunci direktori warga: dipangkas, maksimal 60 karakter, karakter wildcard LIKE (% _ dan garis miring terbalik) dinetralkan. */
+export function parseDirectoryQuery(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  const q = raw.replace(/\s+/g, " ").trim().slice(0, 60);
+  return q.replace(/[\\%_]/g, (c) => "\\" + c);
+}
+
 /** Hanya super admin dan admin lingkungan yang boleh mengubah peran. */
 export function canChangeRoles(role: ActorRole): boolean {
   return role === "super_admin" || role === "admin_lingkungan";
