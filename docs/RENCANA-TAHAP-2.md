@@ -84,7 +84,7 @@ Fitur:
 - [x] Antarmuka web (30 Nov 2026): `/chat` dan `/chat/[id]` dengan polling. Migrasi 0007 sudah diterapkan ke Supabase (30 Nov 2026) dan query diuji terhadap database asli (kirim, polling, belum dibaca, akses grup, laporan, hapus). Belum diuji: isolasi lintas lingkungan (hanya ada 1 lingkungan) dan klik-klik di browser.
 - [x] Moderasi (30 Nov 2026): hapus pesan oleh pengurus, laporkan pesan, antrean laporan di CMS `/admin/chat` (hapus, tidak melanggar, bisukan 1/7/30 hari, buka bisu), migrasi `0009`. Belum diuji terhadap database dan browser; migrasi 0009 belum diterapkan ke Supabase.
 - [x] Anti-spam: batas 10 pesan per menit, panjang maks 2000, bersihkan karakter kontrol (sudah ada sejak fondasi chat).
-- [ ] Kebijakan retensi (hapus pesan lama) dan penegasan: pengurus tidak membaca grup privat.
+- [x] Kebijakan retensi (30 Nov 2026): `npm run chat:purge` (dry-run default; pesan aktif 365 hari, pesan terhapus 30 hari, laporan belum ditinjau ditahan) dan penegasan di `/privasi` bahwa pengurus tidak membaca grup privat. Dijalankan manual; belum ada penjadwalan otomatis.
 - [ ] Tes unit dan uji end-to-end.
 - [ ] Ditunda: lampiran foto (butuh object storage), pesan suara, panggilan.
 

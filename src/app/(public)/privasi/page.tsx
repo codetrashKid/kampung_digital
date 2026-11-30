@@ -34,6 +34,13 @@ export default function PrivacyPage() {
         <li>Nomor HP dan sandi Anda tidak ditampilkan ke warga lain. Data tidak dijual atau dibagikan ke pihak ketiga untuk iklan.</li>
       </ul>
 
+      <h2>Chat warga</h2>
+      <ul>
+        <li>Saluran lingkungan dapat dibaca semua warga aktif. <strong>Grup privat hanya dapat dibaca anggotanya</strong>; pengurus tidak membaca atau mengelola grup privat.</li>
+        <li>Bila seorang warga melaporkan sebuah pesan, hanya pesan itu yang ditinjau pengurus (tanpa percakapan di sekitarnya dan tanpa identitas pelapor).</li>
+        <li>Pesan disimpan paling lama <strong>1 tahun</strong>, lalu dihapus permanen. Pesan yang Anda hapus dihapus permanen setelah 30 hari. Pesan yang sedang dilaporkan dan belum ditinjau ditahan sampai selesai ditinjau.</li>
+      </ul>
+
       <h2>Hak Anda</h2>
       <ul>
         <li><strong>Melihat dan memperbaiki</strong> data alamat Anda di halaman <Link href="/akun">Akun saya</Link>.</li>
