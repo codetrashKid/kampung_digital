@@ -212,6 +212,11 @@ export function parseDirectoryQuery(raw: unknown): string {
   return q.replace(/[\\%_]/g, (c) => "\\" + c);
 }
 
+/** Ekspor data warga (berisi nomor HP) terbatas pada admin lingkungan dan super admin; pengurus biasa tidak. */
+export function canExportResidents(role: ActorRole): boolean {
+  return role === "super_admin" || role === "admin_lingkungan";
+}
+
 /** Hanya super admin dan admin lingkungan yang boleh mengubah peran. */
 export function canChangeRoles(role: ActorRole): boolean {
   return role === "super_admin" || role === "admin_lingkungan";

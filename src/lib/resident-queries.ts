@@ -208,7 +208,36 @@ export async function adminListResidents(communityId: string, opts: { q?: string
     limit 300`;
 }
 
-export type AdminResidentDetail = AdminResident & {
+export const EXPORT_LIMIT = 5000;
+
+export type ExportRow = {
+  full_name: string;
+  phone: string;
+  address_block: string | null;
+  house_number: string | null;
+  rt: string | null;
+  rw: string | null;
+  role: string;
+  status: string;
+  joined_at: Date;
+};
+
+/** Data untuk ekspor CSV (termasuk nomor HP; pemanggil wajib memeriksa hak dan mencatat audit). `q` sudah lewat `parseDirectoryQuery`. */
+export async function adminExportResidents(communityId: string, opts: { q: string; status?: string }): Promise<ExportRow[]> {
+  const sql = getDb();
+  return sql<ExportRow[]>`
+    select u.full_name, u.phone, r.address_block, r.house_number, r.rt, r.rw, m.role::text as role, m.status::text as status, m.joined_at
+    from community_members m
+    join users u on u.id = m.user_id and u.deleted_at is null
+    left join residents r on r.community_id = m.community_id and r.user_id = m.user_id
+    where m.community_id = ${communityId}
+      ${opts.q ? sql`and (u.full_name ilike ${"%" + opts.q + "%"} or r.address_block ilike ${"%" + opts.q + "%"})` : sql``}
+      ${opts.status ? sql`and m.status = ${opts.status}::member_status` : sql``}
+    order by u.full_name
+    limit ${EXPORT_LIMIT}`;
+}
+
+export type AdminResidentDetail =AdminResident & {
   phone: string;
   email: string | null;
   platform_role: string;

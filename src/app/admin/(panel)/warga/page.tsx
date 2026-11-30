@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import StatusPill from "@/components/admin/StatusPill";
 import { requireAdmin } from "@/lib/auth";
-import { MEMBER_ROLE_LABEL } from "@/lib/resident";
+import { MEMBER_ROLE_LABEL, canExportResidents } from "@/lib/resident";
 import { adminListResidents } from "@/lib/resident-queries";
 
 export const metadata: Metadata = { title: "Data warga" };
@@ -16,7 +16,7 @@ const STATUSES = [
 ];
 
 export default async function AdminResidentsPage({ searchParams }: Props) {
-  const { community } = await requireAdmin();
+  const { community, role } = await requireAdmin();
   const { q, status } = await searchParams;
   const active = STATUSES.some((s) => s.value === status) ? status : undefined;
   const items = await adminListResidents(community.id, { q, status: active });
@@ -39,6 +39,15 @@ export default async function AdminResidentsPage({ searchParams }: Props) {
         </select>
         <button className="btn btn-light btn-sm" type="submit">Terapkan</button>
       </form>
+
+      {canExportResidents(role) && (
+        <form method="post" action="/admin/warga/ekspor" className="row-actions" style={{ alignItems: "center" }}>
+          <input type="hidden" name="q" value={q ?? ""} />
+          <input type="hidden" name="status" value={active ?? ""} />
+          <button type="submit" className="btn btn-light btn-sm">Unduh CSV (sesuai filter)</button>
+          <span className="muted small">Berisi nomor HP. Hanya admin lingkungan; setiap unduhan dicatat.</span>
+        </form>
+      )}
 
       {items.length === 0 ? (
         <p className="empty">Belum ada warga. Buat kode undangan lalu bagikan ke warga.</p>

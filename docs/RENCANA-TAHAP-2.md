@@ -64,7 +64,7 @@ Backend dan web:
 - [x] Pembatasan percobaan login per akun dan per IP (warga dan admin) serta tebak kode undangan per IP.
 - [x] Halaman `/akun`: ubah data sendiri, ganti sandi, hapus akun (anonimisasi, konfirmasi sandi).
 - [x] CMS "Data warga" (daftar, cari, filter, detail, tangguhkan/aktifkan, ubah peran sesuai hak) dan "Kode undangan" (buat, salin kode/tautan, nonaktifkan); pembukaan detail warga dicatat (`resident.view`).
-- [ ] Ekspor data warga terbatas (belum).
+- [x] Ekspor data warga terbatas (30 Nov 2026): CSV dari `/admin/warga`, hanya admin lingkungan/super admin, dicatat di audit. Query diuji terhadap database asli; belum diklik di browser.
 - [x] Halaman **direktori warga** `/direktori` (30 Nov 2026; hanya untuk warga login; nama + blok bagi yang setuju, dengan pencarian). Query diuji terhadap database asli; belum diklik di browser.
 - [x] Halaman `/privasi` (draf; perlu ditinjau pihak yang paham hukum sebelum dipakai warga sungguhan).
 - [x] Tes unit (validasi, kode undangan, hak kelola, pembatasan laju; total 112) dan uji end-to-end di Chrome terhadap Supabase.
