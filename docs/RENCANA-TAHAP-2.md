@@ -41,12 +41,12 @@ Isi jawaban di sini (atau katakan di chat):
 3. **Siapa boleh melihat data warga**: usul hanya pengurus dan admin; warga lain hanya melihat nama + blok bila warga setuju ("tampil di direktori warga").
    - Jawaban: _belum dijawab; dipakai usulan awal (hanya pengurus; warga lain lihat nama + blok bila setuju)._
 4. **Chat**: siapa boleh membuat grup (semua warga atau hanya pengurus)? Apakah ada saluran pengumuman satu arah (hanya pengurus yang menulis)?
-   - Jawaban: _belum dijawab; diputuskan saat Fase C dimulai._
+   - **Jawaban: semua warga aktif boleh membuat grup; ada saluran pengumuman satu arah (diputuskan 30 Nov 2026).**
 5. **Cara pesan chat tampil real-time di Vercel** (Vercel tidak mendukung koneksi WebSocket yang terus terbuka):
    - **Polling** (aplikasi bertanya tiap beberapa detik): paling sederhana, tanpa layanan baru, cukup untuk skala RT/RW.
    - **Supabase Realtime**: pesan langsung muncul; masih satu penyedia dengan database, tetapi menambah kunci dan konfigurasi baru.
    - Usul: mulai dengan polling, pindah bila perlu.
-   - Jawaban: _belum dijawab; diputuskan saat Fase C dimulai._
+   - **Jawaban: polling dulu (diputuskan 30 Nov 2026).**
 
 ## Fase B: Login warga dan data warga  (INTI SELESAI 27 Nov 2026)
 
@@ -73,14 +73,14 @@ Backend dan web:
 
 Skema:
 
-- [ ] `0007_chat.sql`: `chat_channels` (jenis `saluran`|`grup`, nama, `community_id`, hanya-pengurus-yang-menulis), `chat_members` (peran, terakhir dibaca), `chat_messages` (isi teks, pengirim, `deleted_at`).
-- [ ] Indeks `(channel_id, created_at)`; semua query memfilter `community_id`.
+- [x] `0007_chat.sql` (30 Nov 2026): `chat_channels`, `chat_members` (terakhir dibaca per `seq`), `chat_messages`, `chat_message_reports`.
+- [x] Indeks per kanal/urutan; semua query memfilter `community_id`.
 
 Fitur:
 
-- [ ] API `/api/v1/chat/...`: daftar kanal saya, pesan (paginasi), kirim, tandai dibaca. Semua cek keanggotaan di server.
-- [ ] Saluran lingkungan otomatis (mis. "Pengumuman RT", "Obrolan Warga"); warga aktif otomatis masuk.
-- [ ] Grup: buat, tambah/keluarkan anggota, keluar grup.
+- [x] API `/api/v1/chat/...`: daftar kanal saya, pesan (paginasi + polling `after`), kirim, tandai dibaca, hapus, laporkan. Semua cek akses di server.
+- [x] Saluran lingkungan otomatis ("Pengumuman RT" satu arah, "Obrolan Warga"); semua warga aktif otomatis bisa mengakses.
+- [ ] Grup (skema sudah ada; API belum): buat, tambah/keluarkan anggota, keluar grup.
 - [ ] Antarmuka web: daftar percakapan + jendela chat, polling (atau Realtime sesuai keputusan 5).
 - [ ] Moderasi: hapus pesan oleh pengurus, laporkan pesan, bisukan/tangguhkan anggota.
 - [ ] Anti-spam: batas pesan per menit, panjang pesan, bersihkan teks.

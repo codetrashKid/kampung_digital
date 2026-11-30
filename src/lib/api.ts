@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isDbConfigured } from "./db";
+import { getMember, type MemberContext } from "./auth";
 import { getCurrentCommunity, type Community } from "./queries";
 
 /** Cache CDN singkat untuk data publik yang dibaca banyak klien (web dan mobile). */
@@ -18,6 +19,28 @@ export function withCommunity(handler: Handler) {
       const community = await getCurrentCommunity();
       if (!community) return NextResponse.json({ error: "Lingkungan tidak ditemukan" }, { status: 404 });
       return await handler(community, req);
+    } catch (err) {
+      console.error(err);
+      return NextResponse.json({ error: "Terjadi kesalahan pada server" }, { status: 500 });
+    }
+  };
+}
+
+type MemberHandler = (member: MemberContext, req: NextRequest, params: Record<string, string>) => Promise<NextResponse>;
+
+/**
+ * Pembungkus endpoint /api/v1 khusus warga login (cookie sesi): 401 bila belum login atau bukan anggota aktif.
+ * Dipakai fitur chat. `params` berisi segmen dinamis rute.
+ */
+export function withMember(handler: MemberHandler) {
+  return async (req: NextRequest, ctx: { params: Promise<Record<string, string>> }): Promise<NextResponse> => {
+    if (!isDbConfigured()) return NextResponse.json({ error: "DATABASE_URL belum diatur" }, { status: 503 });
+    try {
+      const member = await getMember();
+      if (!member) return NextResponse.json({ error: "Silakan masuk terlebih dahulu" }, { status: 401, headers: { "Cache-Control": "no-store" } });
+      const res = await handler(member, req, await ctx.params);
+      res.headers.set("Cache-Control", "no-store");
+      return res;
     } catch (err) {
       console.error(err);
       return NextResponse.json({ error: "Terjadi kesalahan pada server" }, { status: 500 });

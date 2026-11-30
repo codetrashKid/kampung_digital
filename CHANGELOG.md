@@ -8,6 +8,7 @@ Kategori: `Ditambahkan`, `Diubah`, `Diperbaiki`, `Dihapus`, `Keamanan`.
 ## [Belum dirilis]
 
 ### Ditambahkan
+- **Fase C (langkah 1): fondasi chat** (belum ada tampilan). Migrasi `0007_chat.sql`; API `/api/v1/chat` untuk warga login: `GET channels`, `GET/POST channels/{id}/messages` (polling lewat `after=seq`), `POST channels/{id}/read`, `DELETE messages/{id}`, `POST messages/{id}/report`. Dua saluran otomatis per lingkungan (Pengumuman RT = hanya pengurus menulis; Obrolan Warga), batas 10 pesan/menit, pesan maks 2000 karakter, hapus pesan oleh pengurus dicatat di audit. Pembungkus `withMember` di `src/lib/api.ts`. Tes `chat.test.ts` (136 tes total). **Jalankan `npm run db:migrate` sebelum memakai.**
 - **Atur ulang sandi warga oleh pengurus**: tombol di detail warga (`/admin/warga/[id]`) membuat sandi sementara 10 karakter yang tampil sekali; hanya untuk akun yang boleh dikelola (aturan `canManageMember`), dicatat di `audit_logs` (`member.password_reset`). Tes `generateTempPassword`.
 - CI mobile: APK Android otomatis diunggah ke **GitHub Release** (tag `android-build-N`) pada push ke `main`/jalan manual (bukan PR), sehingga ada tautan unduhan tetap yang tidak kedaluwarsa. Job `build-android` mendapat izin `contents: write`.
 - **Fase B: login warga dan data warga** (lihat `docs/RENCANA-TAHAP-2.md`):

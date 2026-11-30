@@ -1,0 +1,56 @@
+// Logika murni chat: validasi pesan, kursor, dan hak akses. Tanpa database.
+import type { Result } from "./validation";
+
+export const MAX_MESSAGE_LENGTH = 2000;
+export const MAX_MESSAGES_PER_MINUTE = 10;
+export const DEFAULT_PAGE = 50;
+export const MAX_PAGE = 100;
+
+/** Saluran bawaan tiap lingkungan (dibuat otomatis saat pertama diakses). */
+export const DEFAULT_CHANNELS = [
+  { slug: "pengumuman", name: "Pengumuman RT", staff_only_write: true },
+  { slug: "obrolan", name: "Obrolan Warga", staff_only_write: false },
+] as const;
+
+export const CHAT_THROTTLE_ERROR = "Terlalu banyak pesan dalam semenit. Tunggu sebentar lalu coba lagi.";
+
+/** Pesan: dipangkas, karakter kontrol (selain baris baru) dibuang, 1 sampai 2000 karakter. */
+export function parseMessageBody(raw: unknown): Result<string> {
+  if (typeof raw !== "string") return { ok: false, errors: ["Pesan wajib diisi."] };
+  // eslint-disable-next-line no-control-regex
+  const body = raw.replace(/\r\n/g, "\n").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim();
+  if (!body) return { ok: false, errors: ["Pesan wajib diisi."] };
+  if (body.length > MAX_MESSAGE_LENGTH) return { ok: false, errors: [`Pesan maksimal ${MAX_MESSAGE_LENGTH} karakter.`] };
+  return { ok: true, value: body };
+}
+
+/** Kursor/ID berupa bilangan bulat positif; null bila tidak valid. */
+export function parseSeq(raw: string | null): number | null {
+  if (raw === null || !/^\d{1,15}$/.test(raw)) return null;
+  const n = Number(raw);
+  return n > 0 ? n : null;
+}
+
+export function clampPageSize(raw: string | null): number {
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 1) return DEFAULT_PAGE;
+  return Math.min(n, MAX_PAGE);
+}
+
+/** Pengurus, admin lingkungan, dan super admin platform dianggap staf chat. */
+export function isChatStaff(role: string, platformRole: string): boolean {
+  return platformRole === "super_admin" || role === "pengurus" || role === "admin_lingkungan";
+}
+
+export function canWriteChannel(channel: { staff_only_write: boolean }, staff: boolean): boolean {
+  return !channel.staff_only_write || staff;
+}
+
+/** Penulis boleh menghapus pesannya sendiri; staf boleh menghapus pesan siapa pun (moderasi). */
+export function canDeleteMessage(actorId: string, staff: boolean, senderId: string | null): boolean {
+  return staff || (senderId !== null && senderId === actorId);
+}
+
+export function isRateLimited(recentCount: number): boolean {
+  return recentCount >= MAX_MESSAGES_PER_MINUTE;
+}
