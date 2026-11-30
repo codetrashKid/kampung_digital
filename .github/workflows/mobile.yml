@@ -41,6 +41,8 @@ jobs:
     name: Build Android (APK)
     needs: test
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # untuk membuat GitHub Release
     defaults:
       run:
         working-directory: mobile
@@ -110,6 +112,21 @@ jobs:
         with:
           name: kampung-digital-apk-build-${{ env.BUILD_NUMBER }}
           path: mobile/build/app/outputs/flutter-apk/app-release.apk
+      - name: Terbitkan APK ke GitHub Release
+        # Hanya untuk push ke main / jalankan manual; PR tidak boleh menerbitkan rilis.
+        if: github.event_name != 'pull_request'
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-build-${BUILD_NUMBER}"
+          cp build/app/outputs/flutter-apk/app-release.apk "$RUNNER_TEMP/KampungDigital-${{ steps.ver.outputs.name }}-build${BUILD_NUMBER}.apk"
+          gh release create "$TAG" "$RUNNER_TEMP"/KampungDigital-*.apk \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Android ${{ steps.ver.outputs.name }} (build ${BUILD_NUMBER})" \
+            --notes "APK Android versi ${{ steps.ver.outputs.name }}, nomor build ${BUILD_NUMBER}. Sidik jari tanda tangan SHA-256: ${CERT_SHA256}"
+          echo "url=https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/KampungDigital-${{ steps.ver.outputs.name }}-build${BUILD_NUMBER}.apk" >> "$GITHUB_OUTPUT"
       - name: Ringkasan rilis
         run: |
           {
@@ -117,7 +134,12 @@ jobs:
             echo "- Versi: **${{ steps.ver.outputs.name }}**"
             echo "- Nomor build: **${{ env.BUILD_NUMBER }}**"
             echo "- Sidik jari tanda tangan (SHA-256): \`$CERT_SHA256\` (harus **sama** di setiap build; bila berubah, update tidak bisa menimpa)"
-            echo "- Langkah: unduh artefak, unggah APK ke tempat unduhan (mis. GitHub Release), lalu isi **Panel Admin > Rilis aplikasi > Rilis baru** dengan versi, build, dan tautan itu."
+            if [ -n "${{ steps.release.outputs.url }}" ]; then
+              echo "- Tautan unduhan: ${{ steps.release.outputs.url }}"
+              echo "- Langkah: isi **Panel Admin > Rilis aplikasi > Rilis baru** dengan versi, nomor build, dan tautan di atas."
+            else
+              echo "- Build PR: APK hanya tersedia sebagai artefak, tidak diterbitkan ke Release."
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
   build-ios:

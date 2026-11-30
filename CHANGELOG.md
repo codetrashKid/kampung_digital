@@ -8,6 +8,7 @@ Kategori: `Ditambahkan`, `Diubah`, `Diperbaiki`, `Dihapus`, `Keamanan`.
 ## [Belum dirilis]
 
 ### Ditambahkan
+- CI mobile: APK Android otomatis diunggah ke **GitHub Release** (tag `android-build-N`) pada push ke `main`/jalan manual (bukan PR), sehingga ada tautan unduhan tetap yang tidak kedaluwarsa. Job `build-android` mendapat izin `contents: write`.
 - **Fase B: login warga dan data warga** (lihat `docs/RENCANA-TAHAP-2.md`):
   - Pendaftaran warga dengan **kode undangan** dari pengurus (`/daftar`, tautan `?kode=`), login dengan nomor HP + sandi (`/masuk`), halaman `/akun` (ubah data, ganti sandi, hapus akun dengan anonimisasi), `/privasi` (draf kebijakan privasi).
   - Migrasi `0006_residents.sql`: `invite_codes`, `residents`, `auth_attempts`.

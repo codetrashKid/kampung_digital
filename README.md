@@ -96,7 +96,7 @@ Aplikasi mobile menanyakan server setiap dibuka (`GET /api/v1/app-version?platfo
 
 **Cara menerbitkan versi baru (hanya `super_admin`):**
 1. Ubah `version:` di `mobile/pubspec.yaml` bila perlu (mis. `0.2.0+1`), lalu `git push`. CI membangun aplikasi dengan **nomor build = nomor run GitHub Actions** (selalu naik). Nomor itu ada di nama artefak (`kampung-digital-apk-build-N`) dan di ringkasan job.
-2. Unduh artefak APK, lalu unggah ke tempat unduhan yang berupa tautan **https** langsung ke file (paling mudah: buat **Release** di GitHub repositori ini dan lampirkan APK).
+2. CI otomatis membuat **GitHub Release** `android-build-N` berisi APK. Salin tautan unduhan dari ringkasan job (atau klik kanan file APK di halaman Release > Salin alamat tautan). Catatan: bila repositori **privat**, tautan Release hanya bisa dibuka orang yang login dan punya akses; untuk dipakai pengguna umum, repositori/Release harus publik atau APK dihosting di tempat lain.
 3. Buka **Panel Admin > Rilis aplikasi > Rilis baru**: pilih platform, isi versi, nomor build (sama dengan N di atas), tautan unduhan, dan catatan rilis. Centang **Update wajib** bila versi lama harus dikunci. Klik **Uji tautan** di daftar untuk memastikan unduhan berjalan **sebelum** mewajibkan.
 4. Salah mewajibkan? Klik **Nonaktifkan** pada rilis itu; kunci langsung dicabut (hingga 1 menit karena cache).
 
