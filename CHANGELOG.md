@@ -7,7 +7,11 @@ Kategori: `Ditambahkan`, `Diubah`, `Diperbaiki`, `Dihapus`, `Keamanan`.
 
 ## [Belum dirilis]
 
+### Keamanan
+- Pelaporan pesan chat dibatasi 20 per jam per warga (HTTP 429) agar antrean moderasi tidak dibanjiri.
+
 ### Ditambahkan
+- **Fase E (keamanan dan kepatuhan), tahap pertama**: dokumen `docs/KEPATUHAN-DAN-KEAMANAN.md` (pemetaan UU PDP ke fitur dan celahnya, langkah cadangan dan uji pemulihan, draf prosedur insiden, panduan database produksi terpisah; perlu ditinjau pihak hukum). Header keamanan di semua respons (`nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, HSTS; `X-Powered-By` dimatikan). Tes header dan batas laporan.
 - **Ekspor data warga terbatas** (Fase B): tombol "Unduh CSV (sesuai filter)" di `/admin/warga` (POST `/admin/warga/ekspor`). Hanya admin lingkungan dan super admin (pengurus biasa tidak); kolom nama, nomor HP, blok, nomor rumah, RT, RW, peran, status, tanggal bergabung (tanpa NIK/KK); maksimal 5000 baris; setiap unduhan dicatat di `audit_logs` (`resident.export`: jumlah baris dan filter status, tanpa kata kunci). Sel yang diawali `= + - @` diberi tanda petik agar tidak dieksekusi sebagai rumus (karena itu nomor HP berawalan `+` tampil dengan `'` di depannya). Tes `csvCell`, `toCsv`, `canExportResidents`.
 - **Direktori warga** (`/direktori`, hanya untuk warga yang login): daftar warga aktif yang memilih tampil (`show_in_directory`), dengan pencarian nama/blok. Hanya nama dan blok yang ditampilkan; nomor HP, nomor rumah, dan RT/RW tidak pernah ikut. Tautan di footer. Tes `parseDirectoryQuery`.
 - **Kebijakan retensi chat** (Fase C): `npm run chat:purge` menghapus permanen pesan aktif yang lebih tua dari 365 hari (`--days=N`, minimal 30) dan pesan yang sudah dihapus lebih dari 30 hari; pesan dengan laporan belum ditinjau tidak dihapus. Default hanya menghitung (dry-run); `--apply` untuk menghapus. Dijalankan manual (tanpa proses terjadwal, sesuai aturan persetujuan). Bagian "Chat warga" ditambahkan ke `/privasi` (grup privat tidak dibaca pengurus, masa simpan pesan). Tes `parseArgs`.

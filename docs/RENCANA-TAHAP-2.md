@@ -99,10 +99,10 @@ Fitur:
 
 ## Fase E: Keamanan dan kepatuhan (sebelum dibuka ke warga sungguhan)
 
-- [ ] Ulas UU PDP: dasar pemrosesan, hak warga (akses, koreksi, hapus), pemberitahuan insiden.
-- [ ] Pembatasan percobaan login dan laju permintaan di semua endpoint tulis.
-- [ ] Cadangan database terjadwal (Supabase) dan uji pemulihan.
-- [ ] Proyek database produksi terpisah dari pengembangan.
+- [~] Ulas UU PDP: pemetaan teknis dan daftar celah ada di [KEPATUHAN-DAN-KEAMANAN.md](KEPATUHAN-DAN-KEAMANAN.md) (30 Nov 2026). **Belum ditinjau pihak hukum**; prosedur insiden masih draf.
+- [x] Pembatasan laju (30 Nov 2026): login, kode undangan/grup, kirim pesan, laporan pesan chat (baru, 20/jam), laporan publik. Endpoint tulis chat lain (baca, keluar, hapus) hanya untuk warga login dan tidak dibatasi. Header keamanan dasar dipasang; CSP belum.
+- [ ] Cadangan database terjadwal (Supabase) dan uji pemulihan. Langkahnya di bagian 2 dokumen kepatuhan; **dikerjakan pemilik proyek di akun Supabase**.
+- [ ] Proyek database produksi terpisah dari pengembangan. Langkahnya di bagian 5 dokumen kepatuhan; dikerjakan pemilik proyek.
 - [ ] Domain sendiri + HTTPS, kunci tanda tangan Android tetap (lihat README), akun Apple Developer bila iOS.
 - [ ] Ulasan keamanan menyeluruh (`/security-review`).
 

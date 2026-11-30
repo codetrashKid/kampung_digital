@@ -79,6 +79,8 @@ export const MAX_OWNED_GROUPS = 5;
 export const MAX_GROUP_MEMBERS = 100;
 /** Kode gabung salah per warga dalam 60 menit (mencegah tebak-tebakan kode). */
 export const GROUP_CODE_THROTTLE = { max: 8, windowMinutes: 60 } as const;
+/** Laporan pesan per warga per jam (mencegah banjir antrean moderasi). */
+export const REPORT_THROTTLE = { max: 20, windowMinutes: 60 } as const;
 export const GROUP_CODE_ERROR = "Kode grup tidak valid atau grup sudah tidak ada.";
 
 /** Nama grup: 3 sampai 60 karakter, spasi berlebih dirapikan. */
