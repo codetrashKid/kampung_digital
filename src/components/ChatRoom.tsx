@@ -17,6 +17,7 @@ type Props = {
   me: string;
   staff: boolean;
   canWrite: boolean;
+  muted?: boolean;
 };
 
 const POLL_MS = 4000;
@@ -26,7 +27,7 @@ const fmtTime = (iso: string) =>
   new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" });
 
 /** Ruang obrolan: pesan baru diambil berkala (polling) selama tab terlihat. */
-export default function ChatRoom({ channelId, initial, me, staff, canWrite }: Props) {
+export default function ChatRoom({ channelId, initial, me, staff, canWrite, muted = false }: Props) {
   const [messages, setMessages] = useState<ChatMessageView[]>(initial);
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -188,7 +189,9 @@ export default function ChatRoom({ channelId, initial, me, staff, canWrite }: Pr
           </button>
         </form>
       ) : (
-        <p className="muted small chat-readonly">Saluran ini hanya dapat ditulis oleh pengurus.</p>
+        <p className="muted small chat-readonly">
+          {muted ? "Anda sedang dibisukan oleh pengurus dan belum bisa mengirim pesan." : "Saluran ini hanya dapat ditulis oleh pengurus."}
+        </p>
       )}
     </div>
   );

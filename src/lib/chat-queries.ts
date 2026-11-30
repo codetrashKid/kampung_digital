@@ -158,9 +158,95 @@ export async function reportMessage(communityId: string, messageId: string, repo
     on conflict (message_id, reporter_id) do nothing`;
 }
 
+// ---------- Moderasi ----------
+
+/** Batas bisu aktif warga (null bila tidak dibisukan atau sudah lewat). */
+export async function getMutedUntil(communityId: string, userId: string): Promise<Date | null> {
+  const sql = getDb();
+  const rows = await sql<{ muted_until: Date }[]>`
+    select muted_until from chat_mutes
+    where community_id = ${communityId} and user_id = ${userId} and muted_until > now()`;
+  return rows[0]?.muted_until ?? null;
+}
+
+export async function muteUser(communityId: string, userId: string, days: number, byUserId: string): Promise<void> {
+  const sql = getDb();
+  await sql`
+    insert into chat_mutes (community_id, user_id, muted_until, muted_by)
+    values (${communityId}, ${userId}, now() + make_interval(days => ${days}), ${byUserId})
+    on conflict (community_id, user_id)
+    do update set muted_until = excluded.muted_until, muted_by = excluded.muted_by, created_at = now()`;
+}
+
+export async function unmuteUser(communityId: string, userId: string): Promise<void> {
+  const sql = getDb();
+  await sql`delete from chat_mutes where community_id = ${communityId} and user_id = ${userId}`;
+}
+
+export type ReportedMessage = {
+  message_id: string;
+  body: string;
+  created_at: Date;
+  deleted: boolean;
+  sender_id: string | null;
+  sender_name: string;
+  channel_name: string;
+  channel_kind: "saluran" | "grup";
+  report_count: number;
+  last_reported_at: Date;
+  muted_until: Date | null;
+};
+
+/**
+ * Pesan yang dilaporkan warga. Hanya teks pesan yang dilaporkan yang tampil (bukan isi percakapan di sekitarnya),
+ * sehingga pengurus tidak membaca grup privat; pelapor tidak ditampilkan.
+ */
+export async function adminListReportedMessages(communityId: string, resolved: boolean): Promise<ReportedMessage[]> {
+  const sql = getDb();
+  return sql<ReportedMessage[]>`
+    select m.id as message_id, m.body, m.created_at, (m.deleted_at is not null) as deleted,
+           m.sender_id, coalesce(nullif(u.full_name, ''), 'Warga') as sender_name,
+           c.name as channel_name, c.kind as channel_kind,
+           count(r.id)::int as report_count, max(r.created_at) as last_reported_at,
+           (select mu.muted_until from chat_mutes mu
+            where mu.community_id = m.community_id and mu.user_id = m.sender_id and mu.muted_until > now()) as muted_until
+    from chat_message_reports r
+    join chat_messages m on m.id = r.message_id and m.community_id = r.community_id
+    join chat_channels c on c.id = m.channel_id
+    left join users u on u.id = m.sender_id
+    where r.community_id = ${communityId} and (r.resolved_at is not null) = ${resolved}
+    group by m.id, m.body, m.created_at, m.deleted_at, m.sender_id, m.community_id, u.full_name, c.name, c.kind
+    order by max(r.created_at) desc
+    limit 100`;
+}
+
+export async function adminCountOpenReportedMessages(communityId: string): Promise<number> {
+  const sql = getDb();
+  const [row] = await sql<{ n: number }[]>`
+    select count(distinct message_id)::int as n from chat_message_reports
+    where community_id = ${communityId} and resolved_at is null`;
+  return row.n;
+}
+
+/** Tandai semua laporan atas satu pesan sebagai selesai ditinjau. */
+export async function resolveMessageReports(communityId: string, messageId: string, byUserId: string): Promise<void> {
+  const sql = getDb();
+  await sql`
+    update chat_message_reports set resolved_at = now(), resolved_by = ${byUserId}
+    where community_id = ${communityId} and message_id = ${messageId} and resolved_at is null`;
+}
+
+/** Pengirim sebuah pesan di lingkungan ini (untuk membisukan dari antrean laporan). */
+export async function getMessageSender(communityId: string, messageId: string): Promise<string | null> {
+  const sql = getDb();
+  const rows = await sql<{ sender_id: string | null }[]>`
+    select sender_id from chat_messages where id = ${messageId} and community_id = ${communityId}`;
+  return rows[0]?.sender_id ?? null;
+}
+
 // ---------- Grup ----------
 
-export type GroupMember = { user_id: string; name: string; is_owner: boolean };
+export type GroupMember= { user_id: string; name: string; is_owner: boolean };
 export type GroupInfo = { id: string; name: string; owner_id: string | null; join_code: string | null; members: GroupMember[] };
 
 export async function countOwnedGroups(communityId: string, userId: string): Promise<number> {

@@ -2,14 +2,16 @@ import { NextResponse, type NextRequest } from "next/server";
 import { withMember } from "@/lib/api";
 import {
   CHAT_THROTTLE_ERROR,
+  MUTED_ERROR,
   canWriteChannel,
   clampPageSize,
   isChatStaff,
+  isMuted,
   isRateLimited,
   parseMessageBody,
   parseSeq,
 } from "@/lib/chat";
-import { countRecentMessages, getChannelAccess, insertMessage, listMessages } from "@/lib/chat-queries";
+import { countRecentMessages, getChannelAccess, getMutedUntil, insertMessage, listMessages } from "@/lib/chat-queries";
 import { isUuid } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
@@ -29,7 +31,12 @@ export const GET = withMember(async ({ community, user, role }, req: NextRequest
     before: parseSeq(p.get("before")),
     limit: clampPageSize(p.get("limit")),
   });
-  return NextResponse.json({ data, can_write: canWriteChannel(channel, isChatStaff(role, user.platform_role)) });
+  const muted = isMuted(await getMutedUntil(community.id, user.id));
+  return NextResponse.json({
+    data,
+    can_write: !muted && canWriteChannel(channel, isChatStaff(role, user.platform_role)),
+    muted,
+  });
 });
 
 /** POST /api/v1/chat/channels/{id}/messages {body}: kirim pesan. */
@@ -50,6 +57,9 @@ export const POST = withMember(async ({ community, user, role }, req: NextReques
   }
   const parsed = parseMessageBody(json && typeof json === "object" ? (json as Record<string, unknown>).body : null);
   if (!parsed.ok) return NextResponse.json({ error: parsed.errors[0] }, { status: 400 });
+  if (isMuted(await getMutedUntil(community.id, user.id))) {
+    return NextResponse.json({ error: MUTED_ERROR }, { status: 403 });
+  }
   if (isRateLimited(await countRecentMessages(community.id, user.id, 60))) {
     return NextResponse.json({ error: CHAT_THROTTLE_ERROR }, { status: 429 });
   }

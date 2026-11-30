@@ -20,6 +20,8 @@ import {
   updateEvent,
   writeAudit,
 } from "@/lib/admin-queries";
+import { parseMuteDays } from "@/lib/chat";
+import { deleteMessage, getMessageSender, muteUser, resolveMessageReports, unmuteUser } from "@/lib/chat-queries";
 import { endSession, isAuthConfigured, loadAdmin, requireAdmin, requireSuperAdmin, startSession } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/password";
@@ -283,6 +285,52 @@ export async function setReportPublicAction(id: string, isPublic: boolean): Prom
   if (!(await setReportPublic(community.id, id, isPublic))) notFound();
   await writeAudit(community.id, user.id, "report.visibility", "report", id, { public: String(isPublic) });
   redirect(`/admin/laporan/${id}?pesan=tersimpan`);
+}
+
+// ---------- Moderasi chat ----------
+
+/** Hapus pesan yang dilaporkan (hanya lewat antrean laporan; pengurus tidak membuka grup privat) dan tutup laporannya. */
+export async function deleteReportedMessageAction(messageId: string): Promise<void> {
+  const { user, community } = await requireAdmin();
+  requireId(messageId);
+  await deleteMessage(community.id, messageId, user.id);
+  await resolveMessageReports(community.id, messageId, user.id);
+  await writeAudit(community.id, user.id, "chat.message.delete", "chat_message", messageId);
+  redirect("/admin/chat?pesan=dihapus");
+}
+
+/** Laporan dinilai tidak melanggar: tutup tanpa menghapus pesan. */
+export async function dismissMessageReportAction(messageId: string): Promise<void> {
+  const { user, community } = await requireAdmin();
+  requireId(messageId);
+  await resolveMessageReports(community.id, messageId, user.id);
+  await writeAudit(community.id, user.id, "chat.report.dismiss", "chat_message", messageId);
+  redirect("/admin/chat?pesan=tersimpan");
+}
+
+/** Bisukan pengirim pesan yang dilaporkan selama beberapa hari. Hanya atas warga yang boleh dikelola aktor. */
+export async function muteMessageSenderAction(messageId: string, formData: FormData): Promise<void> {
+  const { user, community, role } = await requireAdmin();
+  requireId(messageId);
+  const days = parseMuteDays(String(formData.get("days") ?? ""));
+  if (days === null) notFound();
+  const senderId = await getMessageSender(community.id, messageId);
+  if (!senderId) notFound();
+  const target = await adminGetResident(community.id, senderId);
+  if (!target || !canManageMember({ id: user.id, role }, { id: target.user_id, role: target.role, platform_role: target.platform_role })) {
+    redirect("/admin/chat?pesan=ditolak");
+  }
+  await muteUser(community.id, senderId, days, user.id);
+  await writeAudit(community.id, user.id, "chat.mute", "user", senderId, { days: String(days) });
+  redirect("/admin/chat?pesan=dibisukan");
+}
+
+export async function unmuteChatUserAction(userId: string): Promise<void> {
+  const { user, community } = await requireAdmin();
+  requireId(userId);
+  await unmuteUser(community.id, userId);
+  await writeAudit(community.id, user.id, "chat.unmute", "user", userId);
+  redirect("/admin/chat?pesan=tersimpan");
 }
 
 // ---------- Pengumuman ----------

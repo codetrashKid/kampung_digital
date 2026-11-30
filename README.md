@@ -12,7 +12,7 @@ Portal web (dan nanti aplikasi mobile) yang menghubungkan warga dengan usaha dan
 - Direktori usaha: pencarian nama, filter kategori, detail usaha, jam buka, tombol pesan via WhatsApp
 - API JSON `/api/v1` (dipakai web dan aplikasi Flutter): `home`, `categories`, `businesses` (+ `businesses/{slug}`), `reports` (GET daftar publik, POST kirim laporan), `app-version` (cek update wajib), `health`
 - **Panel admin (CMS)** di `/admin`: kelola usaha, pengumuman, agenda, dan laporan warga
-- **Chat warga** (butuh login): `/chat` berisi saluran "Pengumuman RT" (hanya pengurus menulis) dan "Obrolan Warga"; pesan diperbarui berkala (polling). Jalankan `npm run db:migrate` agar tabel chat (migrasi 0007) ada. Warga bisa membuat grup dan mengundang tetangga lewat kode gabung (jalankan juga migrasi 0008).
+- **Chat warga** (butuh login): `/chat` berisi saluran "Pengumuman RT" (hanya pengurus menulis) dan "Obrolan Warga"; pesan diperbarui berkala (polling). Jalankan `npm run db:migrate` agar tabel chat (migrasi 0007) ada. Warga bisa membuat grup dan mengundang tetangga lewat kode gabung (jalankan juga migrasi 0008). Pengurus memoderasi lewat menu **Moderasi chat** di CMS (hapus pesan yang dilaporkan, bisukan pengirim; migrasi 0009).
 - **Laporan warga**: warga melapor di `/lapor` tanpa login, pengurus menindaklanjuti di panel, dan laporan yang disetujui tampil di `/laporan`
 - **Akun warga dengan kode undangan**, data warga, dan pembatasan percobaan login
 - **Sistem rilis aplikasi**: pengecekan versi, update wajib/opsional, dikelola dari panel admin

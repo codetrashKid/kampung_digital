@@ -76,3 +76,4 @@ Web berjalan di Vercel, database di layanan Postgres terkelola yang punya paket 
 | `0006_residents.sql` | `invite_codes` (kode undangan), `residents` (profil warga per lingkungan, persetujuan data), `auth_attempts` (pembatasan percobaan login; hanya hash) |
 | `0007_chat.sql` | `chat_channels` (saluran sistem + grup), `chat_members` (keanggotaan grup, penanda dibaca), `chat_messages` (kursor `seq`), `chat_message_reports`; tipe `chat_channel_kind` |
 | `0008_chat_group_code.sql` | `chat_channels.join_code` (kode gabung grup, unik) |
+| `0009_chat_moderation.sql` | `chat_mutes` (warga dibisukan sampai `muted_until`, satu baris per warga per lingkungan); `chat_message_reports.resolved_at`/`resolved_by` (laporan sudah ditinjau) |

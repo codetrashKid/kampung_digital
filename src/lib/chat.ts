@@ -56,6 +56,23 @@ export function isRateLimited(recentCount: number): boolean {
   return recentCount >= MAX_MESSAGES_PER_MINUTE;
 }
 
+// ---------- Moderasi ----------
+
+/** Pilihan lama bisu (hari) yang tersedia bagi pengurus. */
+export const MUTE_DAYS = [1, 7, 30] as const;
+export const MUTED_ERROR = "Anda sedang dibisukan oleh pengurus dan belum bisa mengirim pesan.";
+
+/** Lama bisu (hari) dari input form; null bila bukan salah satu pilihan. */
+export function parseMuteDays(raw: unknown): number | null {
+  const n = typeof raw === "string" ? Number(raw) : NaN;
+  return (MUTE_DAYS as readonly number[]).includes(n) ? n : null;
+}
+
+/** Masih dibisukan bila batas waktunya belum lewat. */
+export function isMuted(mutedUntil: Date | null, now: Date = new Date()): boolean {
+  return mutedUntil !== null && mutedUntil.getTime() > now.getTime();
+}
+
 // ---------- Grup ----------
 
 export const MAX_OWNED_GROUPS = 5;

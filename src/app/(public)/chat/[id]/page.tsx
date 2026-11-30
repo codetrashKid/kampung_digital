@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import ChatRoom, { type ChatMessageView } from "@/components/ChatRoom";
 import { requireMember } from "@/lib/auth";
-import { DEFAULT_PAGE, canWriteChannel, isChatStaff } from "@/lib/chat";
-import { getChannelAccess, listMessages } from "@/lib/chat-queries";
+import { DEFAULT_PAGE, canWriteChannel, isChatStaff, isMuted } from "@/lib/chat";
+import { getChannelAccess, getMutedUntil, listMessages } from "@/lib/chat-queries";
 import { isUuid } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +29,7 @@ export default async function ChatRoomPage({ params }: Props) {
     created_at: new Date(m.created_at).toISOString(),
   }));
   const staff = isChatStaff(role, user.platform_role);
+  const muted = isMuted(await getMutedUntil(community.id, user.id));
 
   return (
     <div className="narrow">
@@ -37,7 +38,7 @@ export default async function ChatRoomPage({ params }: Props) {
         <h1>{channel.name}</h1>
         {channel.kind === "grup" && <Link href={`/chat/${id}/info`} className="btn btn-light btn-sm">Info grup</Link>}
       </div>
-      <ChatRoom channelId={id} initial={initial} me={user.id} staff={staff} canWrite={canWriteChannel(channel, staff)} />
+      <ChatRoom channelId={id} initial={initial} me={user.id} staff={staff} canWrite={!muted && canWriteChannel(channel, staff)} muted={muted} />
     </div>
   );
 }

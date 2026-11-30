@@ -8,10 +8,32 @@ import {
   canWriteChannel,
   clampPageSize,
   isChatStaff,
+  isMuted,
   isRateLimited,
   parseMessageBody,
+  parseMuteDays,
   parseSeq,
 } from "@/lib/chat";
+
+describe("moderasi: bisu", () => {
+  it("parseMuteDays hanya menerima pilihan yang tersedia", () => {
+    expect(parseMuteDays("1")).toBe(1);
+    expect(parseMuteDays("7")).toBe(7);
+    expect(parseMuteDays("30")).toBe(30);
+    expect(parseMuteDays("2")).toBeNull();
+    expect(parseMuteDays("abc")).toBeNull();
+    expect(parseMuteDays("")).toBeNull();
+    expect(parseMuteDays(7)).toBeNull();
+    expect(parseMuteDays(null)).toBeNull();
+  });
+  it("isMuted: aktif hanya bila batas waktu belum lewat", () => {
+    const now = new Date("2026-11-30T10:00:00Z");
+    expect(isMuted(null, now)).toBe(false);
+    expect(isMuted(new Date("2026-11-30T09:59:59Z"), now)).toBe(false);
+    expect(isMuted(new Date("2026-11-30T10:00:00Z"), now)).toBe(false);
+    expect(isMuted(new Date("2026-12-01T10:00:00Z"), now)).toBe(true);
+  });
+});
 
 describe("parseMessageBody", () => {
   it("memangkas spasi dan menerima pesan biasa", () => {
