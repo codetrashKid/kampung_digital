@@ -18,6 +18,7 @@ export default async function PublicLayout({ children }: { children: React.React
             <NavLink href="/" label="Beranda" icon="home" />
             <NavLink href="/usaha" label="Usaha & Jasa" icon="store" />
             <NavLink href="/laporan" label="Laporan" icon="flag" />
+            {loggedIn && <NavLink href="/chat" label="Chat" icon="chat" />}
             <NavLink href={loggedIn ? "/akun" : "/masuk"} label={loggedIn ? "Akun saya" : "Masuk"} icon="users" />
             <NavLink href="/lapor" label="Buat laporan" exact className="top-cta" />
           </nav>
@@ -35,7 +36,7 @@ export default async function PublicLayout({ children }: { children: React.React
             <Link href="/usaha">Cari usaha</Link>
             <Link href="/laporan">Laporan warga</Link>
             <Link href="/lapor">Lapor ke pengurus</Link>
-            {loggedIn ? <Link href="/akun">Akun saya</Link> : <><Link href="/masuk">Masuk warga</Link><Link href="/daftar">Daftar warga</Link></>}
+            {loggedIn ? <><Link href="/chat">Chat warga</Link><Link href="/akun">Akun saya</Link></> : <><Link href="/masuk">Masuk warga</Link><Link href="/daftar">Daftar warga</Link></>}
             <Link href="/privasi">Kebijakan privasi</Link>
             <Link href="/admin">Masuk pengurus</Link>
           </div>
