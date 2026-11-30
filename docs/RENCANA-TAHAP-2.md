@@ -81,7 +81,7 @@ Fitur:
 - [x] API `/api/v1/chat/...`: daftar kanal saya, pesan (paginasi + polling `after`), kirim, tandai dibaca, hapus, laporkan. Semua cek akses di server.
 - [x] Saluran lingkungan otomatis ("Pengumuman RT" satu arah, "Obrolan Warga"); semua warga aktif otomatis bisa mengakses.
 - [ ] Grup (skema sudah ada; API belum): buat, tambah/keluarkan anggota, keluar grup.
-- [x] Antarmuka web (30 Nov 2026): `/chat` dan `/chat/[id]` dengan polling. Belum diuji end-to-end terhadap database (migrasi 0007 belum dijalankan).
+- [x] Antarmuka web (30 Nov 2026): `/chat` dan `/chat/[id]` dengan polling. Migrasi 0007 sudah diterapkan ke Supabase (30 Nov 2026) dan query diuji terhadap database asli (kirim, polling, belum dibaca, akses grup, laporan, hapus). Belum diuji: isolasi lintas lingkungan (hanya ada 1 lingkungan) dan klik-klik di browser.
 - [ ] Moderasi: hapus pesan oleh pengurus, laporkan pesan, bisukan/tangguhkan anggota.
 - [ ] Anti-spam: batas pesan per menit, panjang pesan, bersihkan teks.
 - [ ] Kebijakan retensi (hapus pesan lama) dan penegasan: pengurus tidak membaca grup privat.
