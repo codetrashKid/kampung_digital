@@ -2,7 +2,33 @@
 
 Dokumen ini adalah **daftar langkah** agar pekerjaan besar bisa dicicil tanpa lupa. Centang (`[x]`) saat selesai dan perbarui bila ada keputusan baru. Aturan kerja tetap di [AGENTS.md](../AGENTS.md).
 
-Status per 27 November 2026.
+Status per 30 November 2026 (lihat "Catatan serah terima" tepat di bawah).
+
+## Catatan serah terima (baca ini dulu)
+
+**Posisi terakhir:** semua perubahan sudah di-commit (terakhir `769490b`); belum ada `git push`. Web: `npm run typecheck`, 162 tes, dan build lolos. Mobile: `flutter analyze` bersih, 63 tes lolos.
+
+**Sudah selesai sejak 27 Nov:** Fase B (direktori warga `/direktori`, ekspor CSV terbatas), Fase C (moderasi chat `/admin/chat`, retensi `npm run chat:purge`), Fase E tahap 1 (header keamanan, batas laporan chat, dokumen [KEPATUHAN-DAN-KEAMANAN.md](KEPATUHAN-DAN-KEAMANAN.md)), Fase D langkah 1-2 (login mobile dengan token Bearer, tab Chat).
+
+**Langkah berikutnya (urut saran):**
+1. Fase D: **direktori warga di mobile** (butuh endpoint baru `/api/v1/directory`, hanya nama + blok bagi yang setuju, hanya warga login) dan layar **info grup** (anggota, keluarkan, keluar, kode baru; API-nya sudah ada).
+2. Pengujian nyata: jalankan di emulator/perangkat dan terhadap server asli; **tes end-to-end di browser** untuk chat, moderasi, direktori, ekspor (belum pernah diklik, semua baru diuji dengan tes unit/server palsu dan query ke database).
+3. Fase E sisanya (lihat daftar di bawah): ulasan keamanan menyeluruh (`/security-review` hanya menilai perubahan yang belum di-commit; untuk seluruh kode perlu sub-agent), CSP.
+
+**Menunggu keputusan/tindakan Anda (saya tidak bisa melakukannya):**
+- Push ke GitHub supaya CI membangun APK, lalu uji APK di perangkat.
+- Notifikasi push memakai Firebase (layanan Google, pihak ketiga baru): perlu izin eksplisit.
+- Pesan chat milik akun yang dihapus: tetap sampai retensi 365 hari habis; putuskan apakah ikut dihapus saat akun dihapus.
+- Cadangan Supabase + uji pemulihan, database produksi terpisah, domain + HTTPS, kunci tanda tangan Android, akun Apple Developer (langkah di KEPATUHAN-DAN-KEAMANAN.md).
+- Tinjauan hukum atas `/privasi` dan dokumen kepatuhan; jawaban atas keputusan 2 dan 3 (data warga, siapa melihat) masih memakai usulan awal.
+- Menjalankan `npm run chat:purge -- --apply` (belum teruji jalur hapusnya; jalankan tanpa `--apply` dulu).
+- `npm run db:migrate` di database produksi nanti (migrasi 0001-0009 sudah diterapkan ke Supabase pengembangan).
+
+**Catatan teknis:**
+- Flutter SDK sementara ada di `D:\claude-tmplutter` (dipasang lewat `git clone -b stable`; di luar repositori, boleh dihapus). Pemakaian: `export PATH="/d/claude-tmp/flutter/bin:$PATH"` lalu `flutter analyze` dan `flutter test` dari folder `mobile/`. Folder `mobile/android` dan `mobile/ios` tidak ada (dibuat CI).
+- Tes terhadap database asli dilakukan dengan skrip sementara yang dihapus setelah dipakai; belum ada tes integrasi permanen. Penghapusan data di database asli (termasuk uji `--apply`) ditolak oleh pemeriksa izin dan perlu persetujuan Anda.
+- Login mobile memakai token HMAC stateless 7 hari: tidak bisa dicabut dari server sebelum kedaluwarsa (akun ditangguhkan tetap langsung ditolak). Lihat AGENTS.md, catatan keputusan 2026-11-30.
+- Peringatan Git "LF will be replaced by CRLF" saat commit tidak berbahaya.
 
 ## Gambaran
 
@@ -110,4 +136,4 @@ Fitur:
 
 1. Fase A (tampilan) → bisa dimulai sekarang.
 2. Jawab 5 keputusan di atas.
-3. Fase B (inti selesai; sisa: direktori warga, ekspor) → Fase C (web) → Fase D (mobile) → Fase E.
+3. Fase B (selesai) → Fase C (selesai di sisi kode; tes end-to-end browser tertunda) → Fase D (sebagian: login dan chat jadi; sisa direktori, info grup, notifikasi) → Fase E (tahap 1 jadi; sisanya butuh tindakan Anda).
