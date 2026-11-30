@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../models/business.dart';
+import '../models/chat.dart';
 import '../models/home.dart';
 import '../models/session.dart';
 import '../models/update_status.dart';
@@ -209,6 +210,88 @@ class ApiClient {
     final json = await _getJson('/api/v1/auth/me');
     return _parse(json, (j) => Session.fromMe(token, j));
   }
+
+  /// Permintaan JSON selain GET (POST/DELETE) dengan penanganan error yang sama. Mengembalikan isi JSON (objek).
+  Future<Map<String, dynamic>> _sendJson(
+    String method,
+    String path, {
+    Object? body,
+    Duration timeout = const Duration(seconds: 15),
+  }) async {
+    final req = http.Request(method, Uri.parse('$baseUrl$path'))..headers.addAll(_headers(json: body != null));
+    if (body != null) req.body = jsonEncode(body);
+
+    final http.Response res;
+    try {
+      res = await http.Response.fromStream(await _http.send(req).timeout(timeout));
+    } catch (e) {
+      throw ApiException(
+        'Tidak dapat terhubung ke server. Periksa koneksi internet.',
+        detail: _describe(e),
+      );
+    }
+    if (res.statusCode != 200 && res.statusCode != 201) {
+      throw ApiException(_errorMessage(res), detail: '$baseUrl (kode ${res.statusCode})', statusCode: res.statusCode);
+    }
+    try {
+      return jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
+    } catch (_) {
+      throw const ApiException('Respons server tidak dapat dibaca.');
+    }
+  }
+
+  // ---------- Chat (butuh login) ----------
+
+  Future<List<ChatChannel>> listChannels() async => _parse(
+        await _getJson('/api/v1/chat/channels'),
+        (j) => (j['data'] as List<dynamic>).map((e) => ChatChannel.fromJson(e as Map<String, dynamic>)).toList(),
+      );
+
+  /// Pesan satu kanal. Tanpa [after]/[before] = pesan terbaru; [after] untuk polling; [before] memuat yang lebih lama.
+  Future<MessagesPage> listMessages(String channelId, {int? after, int? before, int limit = 50}) async {
+    final query = <String, String>{'limit': '$limit'};
+    if (after != null) query['after'] = '$after';
+    if (before != null) query['before'] = '$before';
+    return _parse(
+      await _getJson('/api/v1/chat/channels/${Uri.encodeComponent(channelId)}/messages', query: query),
+      MessagesPage.fromJson,
+    );
+  }
+
+  Future<ChatMessage> sendMessage(String channelId, String body) async => _parse(
+        await _sendJson('POST', '/api/v1/chat/channels/${Uri.encodeComponent(channelId)}/messages', body: {'body': body}),
+        (j) => ChatMessage.fromJson(j['data'] as Map<String, dynamic>),
+      );
+
+  Future<void> markChannelRead(String channelId) async {
+    await _sendJson('POST', '/api/v1/chat/channels/${Uri.encodeComponent(channelId)}/read');
+  }
+
+  Future<void> deleteMessage(String messageId) async {
+    await _sendJson('DELETE', '/api/v1/chat/messages/${Uri.encodeComponent(messageId)}');
+  }
+
+  Future<void> reportMessage(String messageId) async {
+    await _sendJson('POST', '/api/v1/chat/messages/${Uri.encodeComponent(messageId)}/report');
+  }
+
+  /// Membuat grup; mengembalikan id dan kode gabung (dibagikan pemilik ke tetangga).
+  Future<({String id, String name, String joinCode})> createGroup(String name) async => _parse(
+        await _sendJson('POST', '/api/v1/chat/groups', body: {'name': name}),
+        (j) {
+          final g = j['data'] as Map<String, dynamic>;
+          return (id: g['id'] as String, name: g['name'] as String, joinCode: g['join_code'] as String);
+        },
+      );
+
+  /// Bergabung ke grup lewat kode; mengembalikan id dan nama grup.
+  Future<({String id, String name})> joinGroup(String code) async => _parse(
+        await _sendJson('POST', '/api/v1/chat/groups/join', body: {'code': code}),
+        (j) {
+          final g = j['data'] as Map<String, dynamic>;
+          return (id: g['id'] as String, name: g['name'] as String);
+        },
+      );
 
   /// Alamat server + jenis kegagalan, mis. "https://x.vercel.app: waktu habis".
   String _describe(Object e) {

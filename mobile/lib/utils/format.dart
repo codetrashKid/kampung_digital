@@ -115,3 +115,13 @@ List<String> validateReport({
   }
   return errors;
 }
+
+// ---------- Chat ----------
+
+/// Waktu pesan: jam (`07.05`) bila hari ini (WIB), selain itu tanggal singkat (`4 Des`).
+String formatChatTime(DateTime d, {DateTime? now}) {
+  final w = toWib(d);
+  final n = toWib(now ?? DateTime.now());
+  if (w.year == n.year && w.month == n.month && w.day == n.day) return '${_two(w.hour)}.${_two(w.minute)}';
+  return '${w.day} ${_monthsShort[w.month - 1]}';
+}

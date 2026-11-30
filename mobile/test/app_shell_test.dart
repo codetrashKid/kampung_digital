@@ -136,13 +136,14 @@ void main() {
     expect(find.text('Bengkel Pak Budi'), findsOneWidget);
   });
 
-  testWidgets('navigasi bawah memuat lima tab (empat seperti web + Akun)', (tester) async {
+  testWidgets('navigasi bawah memuat lima tab: Beranda, Usaha, Laporan, Chat, Akun', (tester) async {
     _tallScreen(tester);
     await tester.pumpWidget(_app(_FakeServer()));
     await tester.pumpAndSettle();
-    for (final label in ['Beranda', 'Usaha', 'Laporan', 'Lapor', 'Akun']) {
+    for (final label in ['Beranda', 'Usaha', 'Laporan', 'Chat', 'Akun']) {
       expect(_tab(label), findsOneWidget, reason: label);
     }
+    expect(_tab('Lapor'), findsNothing); // form lapor dibuka dari Beranda/Laporan, bukan tab sendiri
   });
 
   testWidgets('tab Usaha: daftar, kategori, dan pencarian', (tester) async {
@@ -213,7 +214,7 @@ void main() {
     await tester.pumpWidget(_app(server));
     await tester.pumpAndSettle();
 
-    await tester.tap(_tab('Lapor'));
+    await tester.tap(find.text('Buat laporan'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Kirim laporan'));
@@ -246,7 +247,7 @@ void main() {
     _tallScreen(tester);
     await tester.pumpWidget(_app(_FakeServer(postStatus: 429)));
     await tester.pumpAndSettle();
-    await tester.tap(_tab('Lapor'));
+    await tester.tap(find.text('Buat laporan'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Lainnya'));

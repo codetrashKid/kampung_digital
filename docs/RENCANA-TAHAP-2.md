@@ -92,7 +92,7 @@ Fitur:
 - [x] Bagian publik (27 Nov 2026): Beranda, Usaha (kategori, jam buka), Laporan warga, form Lapor, update wajib. Diuji dengan `flutter analyze` dan `flutter test` (39 tes).
 
 - [x] Layar masuk + penyimpanan token aman (30 Nov 2026): tab Akun, `/api/v1/auth/login` + `/auth/me`, token Bearer. Pendaftaran dengan kode undangan masih lewat web (`/daftar`). Diuji dengan `flutter analyze` dan `flutter test`; **belum dicoba di perangkat/emulator** dan belum terhadap server asli.
-- [ ] Daftar percakapan dan layar chat.
+- [x] Daftar percakapan dan layar chat (30 Nov 2026): tab Chat, polling, kirim/hapus/laporkan, buat dan gabung grup. Belum ada layar info grup (anggota, keluarkan anggota, keluar grup, kode baru) di mobile; itu masih lewat web. Diuji dengan server palsu; belum di perangkat/emulator.
 - [ ] Profil dan direktori warga.
 - [ ] Notifikasi push (Firebase Cloud Messaging adalah layanan Google = pihak ketiga baru, **butuh izin Anda**).
 - [ ] API versi `/api/v1` tetap kompatibel; fitur baru memakai endpoint baru. Rilis lewat sistem update wajib yang sudah ada.

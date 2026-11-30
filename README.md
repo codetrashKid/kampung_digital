@@ -17,7 +17,7 @@ Portal web (dan nanti aplikasi mobile) yang menghubungkan warga dengan usaha dan
 - **Akun warga dengan kode undangan**, data warga, dan pembatasan percobaan login
 - **Sistem rilis aplikasi**: pengecekan versi, update wajib/opsional, dikelola dari panel admin
 - Tema visual Jakarta (siluet kota senja dengan Monas)
-- Aplikasi mobile Flutter (Android dan iOS) seperti web: Beranda (pengumuman, agenda, laporan, usaha), Usaha (cari, kategori, jam buka, WhatsApp), Laporan warga, dan form Lapor, serta tab Akun (masuk warga dengan nomor HP + sandi; daftar lewat kode undangan di web)
+- Aplikasi mobile Flutter (Android dan iOS) seperti web: Beranda (pengumuman, agenda, laporan, usaha), Usaha (cari, kategori, jam buka, WhatsApp), Laporan warga (form Lapor dibuka dari tombol "Buat laporan"), tab Chat (saluran, grup, kirim pesan; butuh masuk), dan tab Akun (masuk warga dengan nomor HP + sandi; daftar lewat kode undangan di web)
 - Unit test web (Vitest) dan mobile (flutter test), dijalankan otomatis di GitHub Actions
 - Skema database multi-lingkungan (PostgreSQL + PostGIS) beserta migrasi dan data contoh
 
