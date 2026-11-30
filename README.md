@@ -10,14 +10,14 @@ Portal web (dan nanti aplikasi mobile) yang menghubungkan warga dengan usaha dan
 
 - Beranda lingkungan: profil, pengumuman, usaha terpopuler
 - Direktori usaha: pencarian nama, filter kategori, detail usaha, jam buka, tombol pesan via WhatsApp
-- API JSON `/api/v1` (dipakai web dan aplikasi Flutter): `home`, `categories`, `businesses` (+ `businesses/{slug}`), `reports` (GET daftar publik, POST kirim laporan), `app-version` (cek update wajib), `health`
+- API JSON `/api/v1` (dipakai web dan aplikasi Flutter): `auth/login` + `auth/me` (login warga untuk mobile, token Bearer), `home`, `categories`, `businesses` (+ `businesses/{slug}`), `reports` (GET daftar publik, POST kirim laporan), `app-version` (cek update wajib), `health`
 - **Panel admin (CMS)** di `/admin`: kelola usaha, pengumuman, agenda, dan laporan warga
 - **Chat warga** (butuh login): `/chat` berisi saluran "Pengumuman RT" (hanya pengurus menulis) dan "Obrolan Warga"; pesan diperbarui berkala (polling). Jalankan `npm run db:migrate` agar tabel chat (migrasi 0007) ada. Warga bisa membuat grup dan mengundang tetangga lewat kode gabung (jalankan juga migrasi 0008). Admin lingkungan dapat mengunduh data warga sebagai CSV dari menu **Data warga** (dicatat di audit). Warga yang login juga bisa melihat **Direktori warga** (`/direktori`, hanya nama dan blok bagi yang memilih tampil). Pengurus memoderasi lewat menu **Moderasi chat** di CMS (hapus pesan yang dilaporkan, bisukan pengirim; migrasi 0009). Pesan lama dibersihkan manual dengan `npm run chat:purge` (hitung saja) atau `npm run chat:purge -- --apply` (hapus permanen; masa simpan 365 hari).
 - **Laporan warga**: warga melapor di `/lapor` tanpa login, pengurus menindaklanjuti di panel, dan laporan yang disetujui tampil di `/laporan`
 - **Akun warga dengan kode undangan**, data warga, dan pembatasan percobaan login
 - **Sistem rilis aplikasi**: pengecekan versi, update wajib/opsional, dikelola dari panel admin
 - Tema visual Jakarta (siluet kota senja dengan Monas)
-- Aplikasi mobile Flutter (Android dan iOS) seperti web: Beranda (pengumuman, agenda, laporan, usaha), Usaha (cari, kategori, jam buka, WhatsApp), Laporan warga, dan form Lapor
+- Aplikasi mobile Flutter (Android dan iOS) seperti web: Beranda (pengumuman, agenda, laporan, usaha), Usaha (cari, kategori, jam buka, WhatsApp), Laporan warga, dan form Lapor, serta tab Akun (masuk warga dengan nomor HP + sandi; daftar lewat kode undangan di web)
 - Unit test web (Vitest) dan mobile (flutter test), dijalankan otomatis di GitHub Actions
 - Skema database multi-lingkungan (PostgreSQL + PostGIS) beserta migrasi dan data contoh
 

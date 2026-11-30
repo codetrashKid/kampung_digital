@@ -22,6 +22,12 @@ export function createSessionToken(
   return `${payload}.${sign(payload, secret)}`;
 }
 
+/** Token dari header `Authorization: Bearer <token>` (dipakai aplikasi mobile); null bila tidak ada atau bentuknya salah. */
+export function bearerToken(header: string | null | undefined): string | undefined {
+  const m = /^Bearer ([A-Za-z0-9_-]{1,2000}\.[A-Za-z0-9_-]{1,200})$/.exec(header ?? "");
+  return m?.[1];
+}
+
 /** Mengembalikan id pengguna bila token sah dan belum kedaluwarsa, selain itu null. */
 export function verifySessionToken(token: string | undefined, secret: string, now = Date.now()): string | null {
   if (!token || secret.length < MIN_SECRET_LENGTH) return null;

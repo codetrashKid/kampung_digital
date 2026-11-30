@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:kampung_digital/main.dart';
 import 'package:kampung_digital/services/api_client.dart';
+import 'package:kampung_digital/services/token_store.dart';
 import 'package:material_ui/material_ui.dart';
 
 Map<String, Object?> _biz(String name, {String? wa}) => {
@@ -105,6 +106,7 @@ class _FakeServer {
 
 Widget _app(_FakeServer server) => KampungDigitalApp(
       api: ApiClient(baseUrl: 'http://test', httpClient: MockClient(server.handle)),
+      tokenStore: MemoryTokenStore(),
     );
 
 /// Layar tinggi agar semua item daftar langsung terbangun (tanpa menggulir).
@@ -134,11 +136,11 @@ void main() {
     expect(find.text('Bengkel Pak Budi'), findsOneWidget);
   });
 
-  testWidgets('navigasi bawah memuat empat tab seperti web', (tester) async {
+  testWidgets('navigasi bawah memuat lima tab (empat seperti web + Akun)', (tester) async {
     _tallScreen(tester);
     await tester.pumpWidget(_app(_FakeServer()));
     await tester.pumpAndSettle();
-    for (final label in ['Beranda', 'Usaha', 'Laporan', 'Lapor']) {
+    for (final label in ['Beranda', 'Usaha', 'Laporan', 'Lapor', 'Akun']) {
       expect(_tab(label), findsOneWidget, reason: label);
     }
   });

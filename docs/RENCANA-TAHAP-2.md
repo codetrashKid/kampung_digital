@@ -91,7 +91,7 @@ Fitur:
 ## Fase D: Aplikasi mobile
 - [x] Bagian publik (27 Nov 2026): Beranda, Usaha (kategori, jam buka), Laporan warga, form Lapor, update wajib. Diuji dengan `flutter analyze` dan `flutter test` (39 tes).
 
-- [ ] Layar daftar/masuk, penyimpanan token aman (`flutter_secure_storage`).
+- [x] Layar masuk + penyimpanan token aman (30 Nov 2026): tab Akun, `/api/v1/auth/login` + `/auth/me`, token Bearer. Pendaftaran dengan kode undangan masih lewat web (`/daftar`). Diuji dengan `flutter analyze` dan `flutter test`; **belum dicoba di perangkat/emulator** dan belum terhadap server asli.
 - [ ] Daftar percakapan dan layar chat.
 - [ ] Profil dan direktori warga.
 - [ ] Notifikasi push (Firebase Cloud Messaging adalah layanan Google = pihak ketiga baru, **butuh izin Anda**).

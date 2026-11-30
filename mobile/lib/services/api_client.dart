@@ -5,12 +5,16 @@ import 'package:http/http.dart' as http;
 
 import '../models/business.dart';
 import '../models/home.dart';
+import '../models/session.dart';
 import '../models/update_status.dart';
 
 /// Kesalahan saat memanggil API, dengan pesan yang aman ditampilkan ke warga.
 class ApiException implements Exception {
-  const ApiException(this.message, {this.detail});
+  const ApiException(this.message, {this.detail, this.statusCode});
   final String message;
+
+  /// Kode HTTP dari server bila ada (mis. 401 = token/sandi ditolak).
+  final int? statusCode;
 
   /// Keterangan teknis untuk membantu mencari penyebab (alamat server dan jenis kegagalan). Bukan rahasia.
   final String? detail;
@@ -28,6 +32,14 @@ class ApiClient {
 
   final String baseUrl;
   final http.Client _http;
+
+  /// Token sesi warga; bila terisi, dikirim sebagai `Authorization: Bearer` pada setiap permintaan.
+  String? authToken;
+
+  Map<String, String> _headers({bool json = false}) => {
+        if (json) 'content-type': 'application/json; charset=utf-8',
+        if (authToken != null) 'authorization': 'Bearer $authToken',
+      };
 
   Future<List<Business>> listBusinesses({
     String? query,
@@ -98,7 +110,7 @@ class ApiClient {
 
     final http.Response res;
     try {
-      res = await _http.get(uri).timeout(timeout);
+      res = await _http.get(uri, headers: _headers()).timeout(timeout);
     } catch (e) {
       throw ApiException(
         'Tidak dapat terhubung ke server. Periksa koneksi internet.',
@@ -106,7 +118,7 @@ class ApiClient {
       );
     }
     if (res.statusCode != 200) {
-      throw ApiException(_errorMessage(res), detail: '$baseUrl (kode ${res.statusCode})');
+      throw ApiException(_errorMessage(res), detail: '$baseUrl (kode ${res.statusCode})', statusCode: res.statusCode);
     }
     try {
       return jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>;
@@ -166,6 +178,36 @@ class ApiClient {
     if (res.statusCode != 201 && res.statusCode != 200) {
       throw ApiException(_errorMessage(res), detail: '$baseUrl (kode ${res.statusCode})');
     }
+  }
+
+  /// Masuk dengan nomor HP + sandi (`POST /api/v1/auth/login`). Pesan galat dari server aman ditampilkan ke warga.
+  Future<Session> login({required String phone, required String password}) async {
+    final uri = Uri.parse('$baseUrl/api/v1/auth/login');
+    final http.Response res;
+    try {
+      res = await _http
+          .post(uri, headers: _headers(json: true), body: jsonEncode({'phone': phone, 'password': password}))
+          .timeout(const Duration(seconds: 15));
+    } catch (e) {
+      throw ApiException(
+        'Tidak dapat terhubung ke server. Periksa koneksi internet.',
+        detail: _describe(e),
+      );
+    }
+    if (res.statusCode != 200) {
+      throw ApiException(_errorMessage(res), detail: '$baseUrl (kode ${res.statusCode})', statusCode: res.statusCode);
+    }
+    try {
+      return Session.fromLogin(jsonDecode(utf8.decode(res.bodyBytes)) as Map<String, dynamic>);
+    } catch (_) {
+      throw const ApiException('Respons server tidak dapat dibaca.');
+    }
+  }
+
+  /// Profil warga untuk [token] (`GET /api/v1/auth/me`); 401 berarti token tidak berlaku lagi.
+  Future<Session> me(String token) async {
+    final json = await _getJson('/api/v1/auth/me');
+    return _parse(json, (j) => Session.fromMe(token, j));
   }
 
   /// Alamat server + jenis kegagalan, mis. "https://x.vercel.app: waktu habis".

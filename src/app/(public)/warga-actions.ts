@@ -7,6 +7,7 @@ import { isDbConfigured } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { getCurrentCommunity } from "@/lib/queries";
 import { clientIp } from "@/lib/request";
+import { authenticateResident } from "@/lib/resident-auth";
 import {
   INVITE_ERROR,
   THROTTLE,
@@ -20,22 +21,17 @@ import {
   RegisterError,
   anonymizeAccount,
   countFailures,
-  findUserByPhone,
-  getMembership,
   getMyAccount,
   recordFailure,
   registerResident,
   setPasswordHash,
-  touchLogin,
   updateMyProfile,
 } from "@/lib/resident-queries";
-import { normalizePhone } from "@/lib/validation";
 import type { FormState } from "@/app/admin/actions";
 
 const GENERIC_ERROR = "Terjadi kesalahan pada server. Coba lagi.";
 const NOT_READY = "Layanan belum siap (database atau AUTH_SECRET belum diatur).";
 
-let dummyHash: string | null = null;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function isRedirect(err: unknown): boolean {
@@ -85,38 +81,10 @@ export async function registerAction(_prev: FormState, formData: FormData): Prom
 
 export async function residentLoginAction(_prev: FormState, formData: FormData): Promise<FormState> {
   if (!isDbConfigured() || !isAuthConfigured()) return { errors: [NOT_READY] };
-  const phone = normalizePhone(String(formData.get("phone") ?? ""));
-  const password = String(formData.get("password") ?? "").slice(0, 200);
-  const fail: FormState = { errors: ["Nomor HP atau sandi salah."] };
-  if (!phone || !password) return fail;
-
   try {
-    const ip = await clientIp();
-    const accountFails = await countFailures("login-akun", phone, THROTTLE.windowMinutes);
-    const ipFails = ip ? await countFailures("login-ip", ip, THROTTLE.windowMinutes) : 0;
-    if (isThrottled(accountFails, THROTTLE.accountMax) || isThrottled(ipFails, THROTTLE.ipMax)) {
-      return { errors: [THROTTLE_ERROR] };
-    }
-
-    const user = await findUserByPhone(phone);
-    // Selalu memverifikasi hash (palsu bila akun tidak ada) agar waktu respons tidak membocorkan akun.
-    dummyHash ??= hashPassword("tidak-dipakai");
-    const valid = verifyPassword(password, user?.password_hash ?? dummyHash) && Boolean(user?.password_hash);
-    if (!user || !valid) {
-      await recordFailure("login-akun", phone);
-      if (ip) await recordFailure("login-ip", ip);
-      await sleep(300);
-      return fail;
-    }
-
-    const community = await getCurrentCommunity();
-    const membership = community ? await getMembership(community.id, user.id) : null;
-    if (!community || !membership) return { errors: ["Akun ini belum terdaftar di lingkungan ini."] };
-    if (membership.status !== "active") return { errors: ["Akun Anda sedang ditangguhkan. Hubungi pengurus."] };
-
-    await touchLogin(user.id);
-    await startSession(user.id);
-    await writeAudit(community.id, user.id, "auth.login", "user", user.id);
+    const result = await authenticateResident(formData.get("phone"), formData.get("password"), await clientIp(), "web");
+    if (!result.ok) return { errors: [result.error] };
+    await startSession(result.userId);
   } catch (err) {
     if (isRedirect(err)) throw err;
     console.error(err);

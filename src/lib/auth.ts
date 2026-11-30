@@ -1,11 +1,11 @@
 import { cache } from "react";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getDb, isDbConfigured } from "./db";
 import { getCurrentCommunity, type Community } from "./queries";
 import { getMyAccount } from "./resident-queries";
 import type { MemberRole } from "./resident";
-import { MIN_SECRET_LENGTH, SESSION_COOKIE, SESSION_TTL_MS, createSessionToken, verifySessionToken } from "./session";
+import { MIN_SECRET_LENGTH, SESSION_COOKIE, SESSION_TTL_MS, bearerToken, createSessionToken, verifySessionToken } from "./session";
 
 export type AdminContext = {
   user: { id: string; full_name: string; email: string | null };
@@ -76,10 +76,13 @@ export type MemberContext = {
   role: MemberRole;
 };
 
-/** Warga yang sedang login (anggota aktif lingkungan ini; dicek ulang ke database), atau null. */
+/**
+ * Warga yang sedang login (anggota aktif lingkungan ini; dicek ulang ke database), atau null.
+ * Web memakai cookie sesi; aplikasi mobile mengirim token yang sama lewat `Authorization: Bearer`.
+ */
 export const getMember = cache(async (): Promise<MemberContext | null> => {
   if (!isDbConfigured() || !isAuthConfigured()) return null;
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const token = bearerToken((await headers()).get("authorization")) ?? (await cookies()).get(SESSION_COOKIE)?.value;
   const userId = verifySessionToken(token, getAuthSecret());
   if (!userId) return null;
   const community = await getCurrentCommunity();
