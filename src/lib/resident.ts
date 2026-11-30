@@ -63,6 +63,13 @@ export function parseInviteCreate(g: Getter): Result<InviteInput> {
 // ---------- Pendaftaran dan profil ----------
 
 export const MIN_PASSWORD = 8;
+
+/** Sandi sementara 10 karakter (tanpa O, 0, I, 1) untuk atur ulang oleh pengurus; mudah dibacakan lewat telepon/WhatsApp. */
+export function generateTempPassword(): string {
+  let pw = "";
+  for (let i = 0; i < 10; i++) pw += CODE_ALPHABET[randomInt(0, CODE_ALPHABET.length)];
+  return pw;
+}
 export const MAX_PASSWORD = 200;
 
 function passwordError(pw: string): string | null {

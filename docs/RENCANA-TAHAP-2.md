@@ -60,7 +60,7 @@ Backend dan web:
 
 - [x] Halaman `/daftar` dengan kode undangan dan persetujuan penggunaan data (tautan kebijakan privasi).
 - [x] Halaman `/masuk`, keluar, dan ganti sandi di `/akun`. Satu cookie sesi; peran dicek di server pada setiap halaman.
-- [ ] **Lupa sandi**: saat ini warga diminta menghubungi pengurus. Tambahkan fitur "atur ulang sandi oleh pengurus" (sandi sementara) di CMS.
+- [x] **Lupa sandi** (27 Nov 2026): pengurus mengatur ulang sandi lewat detail warga di CMS (sandi sementara tampil sekali, dicatat di audit `member.password_reset`). Belum ada paksa-ganti-sandi saat login pertama (butuh migrasi).
 - [x] Pembatasan percobaan login per akun dan per IP (warga dan admin) serta tebak kode undangan per IP.
 - [x] Halaman `/akun`: ubah data sendiri, ganti sandi, hapus akun (anonimisasi, konfirmasi sandi).
 - [x] CMS "Data warga" (daftar, cari, filter, detail, tangguhkan/aktifkan, ubah peran sesuai hak) dan "Kode undangan" (buat, salin kode/tautan, nonaktifkan); pembukaan detail warga dicatat (`resident.view`).
@@ -110,4 +110,4 @@ Fitur:
 
 1. Fase A (tampilan) → bisa dimulai sekarang.
 2. Jawab 5 keputusan di atas.
-3. Fase B (inti selesai; sisa: lupa sandi oleh pengurus, direktori warga, ekspor) → Fase C (web) → Fase D (mobile) → Fase E.
+3. Fase B (inti selesai; sisa: direktori warga, ekspor) → Fase C (web) → Fase D (mobile) → Fase E.

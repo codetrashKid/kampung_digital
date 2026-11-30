@@ -3,6 +3,8 @@ import {
   canChangeRoles,
   canManageMember,
   formatInviteCode,
+  generateTempPassword,
+  MIN_PASSWORD,
   generateInviteCode,
   isInviteUsable,
   isThrottled,
@@ -165,5 +167,14 @@ describe("hak kelola anggota", () => {
     expect(canChangeRoles("super_admin")).toBe(true);
     expect(canChangeRoles("admin_lingkungan")).toBe(true);
     expect(canChangeRoles("pengurus")).toBe(false);
+  });
+});
+
+describe("generateTempPassword", () => {
+  it("cukup panjang, tanpa karakter membingungkan, dan acak", () => {
+    const a = generateTempPassword();
+    expect(a.length).toBeGreaterThanOrEqual(MIN_PASSWORD);
+    expect(a).toMatch(/^[A-HJ-NP-Z2-9]+$/);
+    expect(generateTempPassword()).not.toBe(a);
   });
 });

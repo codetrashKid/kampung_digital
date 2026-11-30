@@ -31,6 +31,7 @@ import {
   THROTTLE_ERROR,
   canChangeRoles,
   canManageMember,
+  generateTempPassword,
   isThrottled,
   parseInviteCreate,
   type MemberRole,
@@ -43,6 +44,7 @@ import {
   setInviteActive,
   setMemberRole,
   setMemberStatus,
+  setPasswordHash,
 } from "@/lib/resident-queries";
 import { PUBLISH_STATUSES, REPORT_STATUSES, isUuid, parseAnnouncement, parseBusiness, parseEvent, parseRelease } from "@/lib/validation";
 
@@ -177,6 +179,23 @@ export async function setMemberRoleAction(userId: string, formData: FormData): P
   await setMemberRole(community.id, userId, newRole as MemberRole);
   await writeAudit(community.id, user.id, "member.role", "user", userId, { role: newRole });
   redirect(`/admin/warga/${userId}?pesan=tersimpan`);
+}
+
+export type ResetPasswordState = { error: string } | { password: string } | null;
+
+/** Atur ulang sandi warga: buat sandi sementara, tampilkan SEKALI ke pengurus. Sandi tidak disimpan/dicatat dalam bentuk asli. */
+export async function resetResidentPasswordAction(userId: string, _prev: ResetPasswordState): Promise<ResetPasswordState> {
+  const { user, community, role } = await requireAdmin();
+  await loadManageable(community.id, { id: user.id, role }, userId);
+  try {
+    const temp = generateTempPassword();
+    await setPasswordHash(userId, hashPassword(temp));
+    await writeAudit(community.id, user.id, "member.password_reset", "user", userId);
+    return { password: temp };
+  } catch (err) {
+    console.error(err);
+    return { error: GENERIC_ERROR };
+  }
 }
 
 export async function createInviteAction(_prev: FormState, formData: FormData): Promise<FormState> {

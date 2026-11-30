@@ -8,6 +8,7 @@ Kategori: `Ditambahkan`, `Diubah`, `Diperbaiki`, `Dihapus`, `Keamanan`.
 ## [Belum dirilis]
 
 ### Ditambahkan
+- **Atur ulang sandi warga oleh pengurus**: tombol di detail warga (`/admin/warga/[id]`) membuat sandi sementara 10 karakter yang tampil sekali; hanya untuk akun yang boleh dikelola (aturan `canManageMember`), dicatat di `audit_logs` (`member.password_reset`). Tes `generateTempPassword`.
 - CI mobile: APK Android otomatis diunggah ke **GitHub Release** (tag `android-build-N`) pada push ke `main`/jalan manual (bukan PR), sehingga ada tautan unduhan tetap yang tidak kedaluwarsa. Job `build-android` mendapat izin `contents: write`.
 - **Fase B: login warga dan data warga** (lihat `docs/RENCANA-TAHAP-2.md`):
   - Pendaftaran warga dengan **kode undangan** dari pengurus (`/daftar`, tautan `?kode=`), login dengan nomor HP + sandi (`/masuk`), halaman `/akun` (ubah data, ganti sandi, hapus akun dengan anonimisasi), `/privasi` (draf kebijakan privasi).

@@ -6,7 +6,8 @@ import { requireAdmin } from "@/lib/auth";
 import { MEMBER_ROLES, MEMBER_ROLE_LABEL, canChangeRoles, canManageMember } from "@/lib/resident";
 import { adminGetResident } from "@/lib/resident-queries";
 import { isUuid } from "@/lib/validation";
-import { setMemberRoleAction, setMemberStatusAction } from "../../../actions";
+import ResetPasswordForm from "@/components/admin/ResetPasswordForm";
+import { resetResidentPasswordAction, setMemberRoleAction, setMemberStatusAction } from "../../../actions";
 
 export const metadata: Metadata = { title: "Detail warga" };
 
@@ -78,6 +79,16 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
           <p className="muted small">Anda tidak dapat mengubah status atau peran akun ini (akun sendiri, atau peran lebih tinggi).</p>
         )}
       </section>
+
+      {manageable && (
+        <section className="panel">
+          <h2>Lupa sandi</h2>
+          <p className="muted small">
+            Buat sandi sementara bila warga lupa sandi. Sandi hanya tampil sekali; sampaikan langsung ke warga, lalu minta warga menggantinya di menu Akun.
+          </p>
+          <ResetPasswordForm action={resetResidentPasswordAction.bind(null, r.user_id)} />
+        </section>
+      )}
     </>
   );
 }
