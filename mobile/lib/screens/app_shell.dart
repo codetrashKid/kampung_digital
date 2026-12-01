@@ -76,7 +76,7 @@ class _AppShellState extends State<AppShell> {
         if (!widget.auth.isLoggedIn) {
           return LoginScreen(auth: widget.auth, registerUrl: Uri.parse('${widget.api.baseUrl}/daftar'));
         }
-        return AccountScreen(auth: widget.auth);
+        return AccountScreen(api: widget.api, auth: widget.auth);
       },
     );
   }

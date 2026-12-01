@@ -1,6 +1,7 @@
 import Link from "next/link";
 import BottomNav from "@/components/BottomNav";
 import NavLink from "@/components/NavLink";
+import RoadScene from "@/components/RoadScene";
 import { hasSessionCookie } from "@/lib/auth";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
@@ -26,6 +27,7 @@ export default async function PublicLayout({ children }: { children: React.React
       </header>
       <main id="isi" className="container page">{children}</main>
       <div className="skyline-divider" aria-hidden="true" />
+      <RoadScene />
       <footer className="site-footer">
         <div className="container foot">
           <div>

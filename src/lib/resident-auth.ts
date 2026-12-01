@@ -3,7 +3,7 @@ import { writeAudit } from "./admin-queries";
 import { hashPassword, verifyPassword } from "./password";
 import { getCurrentCommunity } from "./queries";
 import { THROTTLE, THROTTLE_ERROR, isThrottled } from "./resident";
-import { countFailures, findUserByPhone, getMembership, recordFailure, touchLogin } from "./resident-queries";
+import { countFailures, findUserByPhone, getMembership, getMyAccount, recordFailure, touchLogin } from "./resident-queries";
 import { normalizePhone } from "./validation";
 
 export type LoginResult =
@@ -55,4 +55,21 @@ export async function authenticateResident(
   await touchLogin(user.id);
   await writeAudit(community.id, user.id, "auth.login", "user", user.id, { channel });
   return { ok: true, userId: user.id };
+}
+
+/**
+ * Memverifikasi sandi saat ini (ganti sandi, hapus akun) dengan pembatasan laju yang sama seperti login.
+ * Dipakai bersama oleh web (server action) dan API mobile. Mengembalikan pesan kesalahan, atau null bila benar.
+ */
+export async function checkCurrentPassword(userId: string, phone: string, communityId: string, password: string): Promise<{ error: string; status: 403 | 429 } | null> {
+  if (isThrottled(await countFailures("login-akun", phone, THROTTLE.windowMinutes), THROTTLE.accountMax)) {
+    return { error: THROTTLE_ERROR, status: 429 };
+  }
+  const acc = await getMyAccount(communityId, userId);
+  if (!acc || !verifyPassword(password, acc.password_hash)) {
+    await recordFailure("login-akun", phone);
+    await sleep(300);
+    return { error: "Sandi saat ini salah.", status: 403 };
+  }
+  return null;
 }

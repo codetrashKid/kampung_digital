@@ -320,6 +320,40 @@ class ApiClient {
         (j) => (j['data'] as List<dynamic>).map((e) => DirectoryEntry.fromJson(e as Map<String, dynamic>)).toList(),
       );
 
+  // ---------- Akun saya (butuh login) ----------
+
+  Future<AccountProfile> getAccount() async => _parse(
+        await _getJson('/api/v1/account'),
+        (j) => AccountProfile.fromJson(j['data'] as Map<String, dynamic>),
+      );
+
+  /// Menyimpan data diri; mengembalikan profil terbaru dari server. Pesan galat validasi datang dari server.
+  Future<AccountProfile> updateAccount({
+    required String addressBlock,
+    required String houseNumber,
+    required String rt,
+    required String rw,
+    required bool showInDirectory,
+  }) async =>
+      _parse(
+        await _sendJson('PUT', '/api/v1/account', body: {
+          'address_block': addressBlock,
+          'house_number': houseNumber,
+          'rt': rt,
+          'rw': rw,
+          'show_in_directory': showInDirectory,
+        }),
+        (j) => AccountProfile.fromJson(j['data'] as Map<String, dynamic>),
+      );
+
+  Future<void> changePassword({required String current, required String next, required String confirm}) async {
+    await _sendJson('POST', '/api/v1/account/password', body: {
+      'current_password': current,
+      'new_password': next,
+      'new_password_confirm': confirm,
+    });
+  }
+
   /// Alamat server + jenis kegagalan, mis. "https://x.vercel.app: waktu habis".
   String _describe(Object e) {
     final what = e is TimeoutException

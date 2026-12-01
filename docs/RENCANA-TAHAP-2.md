@@ -6,7 +6,7 @@ Status per 1 Desember 2026 (lihat "Catatan serah terima" tepat di bawah).
 
 ## Catatan serah terima (baca ini dulu)
 
-**Posisi terakhir:** semua perubahan sudah di-commit (terakhir `8233d6f`, direktori + info grup mobile); belum ada `git push`. Web: `npm run typecheck`, 165 tes, dan build lolos. Mobile: `flutter analyze` bersih, 68 tes lolos.
+**Posisi terakhir:** sudah di-push sampai `3891521`; setelah itu ada commit profil mobile, ikon + splash, dan animasi jalan di web (lihat `git log`), **belum di-push**. Web: `npm run typecheck`, 174 tes, dan build lolos. Mobile: `flutter analyze` bersih, 71 tes lolos.
 
 **Sudah selesai sejak 27 Nov:** Fase B (direktori warga `/direktori`, ekspor CSV terbatas), Fase C (moderasi chat `/admin/chat`, retensi `npm run chat:purge`), Fase E tahap 1 (header keamanan, batas laporan chat, dokumen [KEPATUHAN-DAN-KEAMANAN.md](KEPATUHAN-DAN-KEAMANAN.md)), Fase D langkah 1-3 (login mobile dengan token Bearer, tab Chat, direktori warga, info grup).
 
@@ -120,7 +120,7 @@ Fitur:
 - [x] Layar masuk + penyimpanan token aman (30 Nov 2026): tab Akun, `/api/v1/auth/login` + `/auth/me`, token Bearer. Pendaftaran dengan kode undangan masih lewat web (`/daftar`). Diuji dengan `flutter analyze` dan `flutter test`; **belum dicoba di perangkat/emulator** dan belum terhadap server asli.
 - [x] Daftar percakapan dan layar chat (30 Nov 2026): tab Chat, polling, kirim/hapus/laporkan, buat dan gabung grup. Belum ada layar info grup (anggota, keluarkan anggota, keluar grup, kode baru) di mobile; itu masih lewat web. Diuji dengan server palsu; belum di perangkat/emulator.
 - [x] Direktori warga dan info grup di mobile (1 Des 2026): `GET /api/v1/directory`, tombol Direktori di tab Chat, layar info grup (anggota, kode baru, keluarkan, keluar). Diuji dengan server palsu; belum di perangkat/emulator.
-- [ ] Profil (ubah data diri dan sandi) di mobile; saat ini masih lewat web.
+- [x] Profil (ubah data diri dan sandi) di mobile (1 Des 2026): `/api/v1/account`. Hapus akun masih lewat web. Ikon + splash ditambahkan (belum dilihat di perangkat). **Menu pengurus di mobile: belum, diputuskan ditunda (1 Des 2026)**; pengurus memakai panel web `/admin`.
 - [ ] Notifikasi push (Firebase Cloud Messaging adalah layanan Google = pihak ketiga baru, **butuh izin Anda**).
 - [ ] API versi `/api/v1` tetap kompatibel; fitur baru memakai endpoint baru. Rilis lewat sistem update wajib yang sudah ada.
 

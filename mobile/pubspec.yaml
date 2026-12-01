@@ -18,6 +18,27 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  # Hanya saat build (membuat ikon dan splash native); tidak ikut di aplikasi. Dijalankan oleh tool/prepare_platforms.sh.
+  flutter_launcher_icons: ^0.14.3
+  flutter_native_splash: ^2.4.4
 
 flutter:
   uses-material-design: true
+
+# Ikon aplikasi (gambar dibuat oleh tool/make_icons.py).
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/icon.png"
+  adaptive_icon_background: "#0F6B4A"
+  adaptive_icon_foreground: "assets/icon/icon_foreground.png"
+  remove_alpha_ios: true
+
+# Splash native: latar hijau merek + logo. Android 12+ memakai ikon aplikasi di latar yang sama.
+flutter_native_splash:
+  color: "#0F6B4A"
+  image: "assets/icon/splash_logo.png"
+  android_12:
+    color: "#0F6B4A"
+    icon_background_color: "#0F6B4A"
+    image: "assets/icon/icon_foreground.png"

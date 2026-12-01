@@ -2,6 +2,20 @@
 import { randomInt } from "node:crypto";
 import { collect, lengthError, normalizePhone, text, type Getter, type Result } from "./validation";
 
+/**
+ * Pembungkus objek JSON agar bisa dipakai parser form (`parseProfile`, `parsePasswordChange`) yang membaca `FormData`.
+ * Hanya string yang diteruskan; boolean `true` pada kunci tercentang menjadi "on" (seperti kotak centang HTML).
+ */
+export function jsonGetter(obj: Record<string, unknown>, checkboxKeys: string[] = []): Getter {
+  return {
+    get(name: string) {
+      const v = obj[name];
+      if (checkboxKeys.includes(name)) return v === true ? "on" : null;
+      return typeof v === "string" ? v : null;
+    },
+  };
+}
+
 // ---------- Kode undangan ----------
 
 // 32 karakter tanpa O, 0, I, 1 agar tidak membingungkan saat diketik atau dibacakan.

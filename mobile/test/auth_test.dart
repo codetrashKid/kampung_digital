@@ -33,10 +33,27 @@ class _AuthServer {
   int loginStatus;
   int meStatus;
   final requests = <http.Request>[];
+  int passwordStatus = 200;
+  int saveStatus = 200;
+  Map<String, Object?> account = {
+    'full_name': 'Budi Santoso', 'phone': '+62812', 'role': 'warga',
+    'address_block': 'Blok A', 'house_number': '12', 'rt': '01', 'rw': '02', 'show_in_directory': false,
+  };
+
+  List<http.Request> where(String path, {String? method}) =>
+      requests.where((r) => r.url.path == path && (method == null || r.method == method)).toList();
 
   Future<http.Response> handle(http.Request req) async {
     requests.add(req);
     switch (req.url.path) {
+      case '/api/v1/account':
+        if (req.method == 'PUT') {
+          if (saveStatus != 200) return _json({'error': 'RT harus berupa angka (maksimal 3 digit).'}, saveStatus);
+          account = {...account, ...jsonDecode(req.body) as Map<String, Object?>};
+        }
+        return _json({'data': account}, 200);
+      case '/api/v1/account/password':
+        return passwordStatus == 200 ? _json({'ok': true}, 200) : _json({'error': 'Sandi saat ini salah.'}, passwordStatus);
       case '/api/v1/auth/login':
         return loginStatus == 200
             ? _json(_loginOk, 200)
@@ -58,7 +75,6 @@ class _AuthServer {
     return http.Response('tidak ada', 404);
   }
 
-  List<http.Request> where(String path) => requests.where((r) => r.url.path == path).toList();
 }
 
 ApiClient _api(_AuthServer s) => ApiClient(baseUrl: 'http://test/', httpClient: MockClient(s.handle));
@@ -220,6 +236,72 @@ void main() {
       await tester.tap(find.text('Daftar dengan kode undangan (di web)'));
       await tester.pump();
       expect(opened.map((u) => u.toString()), ['http://test/daftar']);
+    });
+  });
+
+  group('Data saya', () {
+    Future<_AuthServer> openProfile(WidgetTester tester, {_AuthServer? server}) async {
+      final srv = server ?? _AuthServer();
+      tester.view.physicalSize = const Size(800, 3200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(KampungDigitalApp(api: _api(srv), tokenStore: MemoryTokenStore('payload.sig')));
+      await tester.pumpAndSettle();
+      await tester.tap(_tab('Akun'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Data saya dan ganti sandi'));
+      await tester.pumpAndSettle();
+      return srv;
+    }
+
+    testWidgets('menampilkan data dari server dan menyimpan perubahan', (tester) async {
+      final server = await openProfile(tester);
+      expect(find.text('Blok A'), findsOneWidget);
+      expect(find.textContaining('+62812'), findsOneWidget);
+
+      await tester.enterText(find.widgetWithText(TextField, 'Blok / nama jalan'), 'Blok B');
+      await tester.tap(find.byType(Switch));
+      await tester.pump();
+      await tester.tap(find.text('Simpan data'));
+      await tester.pumpAndSettle();
+
+      final body = jsonDecode(server.where('/api/v1/account', method: 'PUT').single.body) as Map<String, dynamic>;
+      expect(body, {'address_block': 'Blok B', 'house_number': '12', 'rt': '01', 'rw': '02', 'show_in_directory': true});
+      expect(find.text('Data Anda disimpan.'), findsOneWidget);
+    });
+
+    testWidgets('galat validasi dari server ditampilkan dan isian tetap', (tester) async {
+      final server = await openProfile(tester, server: _AuthServer()..saveStatus = 400);
+      await tester.enterText(find.widgetWithText(TextField, 'RT'), 'abc');
+      await tester.tap(find.text('Simpan data'));
+      await tester.pumpAndSettle();
+      expect(find.text('RT harus berupa angka (maksimal 3 digit).'), findsOneWidget);
+      expect(find.text('abc'), findsOneWidget);
+      expect(server.where('/api/v1/account', method: 'PUT'), hasLength(1));
+    });
+
+    testWidgets('ganti sandi: terkirim ke server, isian dikosongkan; salah sandi lama menampilkan pesan', (tester) async {
+      final server = await openProfile(tester, server: _AuthServer()..passwordStatus = 403);
+      Future<void> fill() async {
+        await tester.enterText(find.widgetWithText(TextField, 'Sandi saat ini'), 'lama-lama');
+        await tester.enterText(find.widgetWithText(TextField, 'Sandi baru (minimal 8 karakter)'), 'baru-baru-1');
+        await tester.enterText(find.widgetWithText(TextField, 'Ulangi sandi baru'), 'baru-baru-1');
+        await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Ganti sandi'));
+        await tester.tap(find.widgetWithText(OutlinedButton, 'Ganti sandi'));
+        await tester.pumpAndSettle();
+      }
+
+      await fill();
+      expect(find.text('Sandi saat ini salah.'), findsOneWidget);
+      expect(find.text('lama-lama'), findsOneWidget); // isian tetap
+
+      server.passwordStatus = 200;
+      await tester.tap(find.widgetWithText(OutlinedButton, 'Ganti sandi'));
+      await tester.pumpAndSettle();
+      final body = jsonDecode(server.where('/api/v1/account/password', method: 'POST').last.body) as Map<String, dynamic>;
+      expect(body, {'current_password': 'lama-lama', 'new_password': 'baru-baru-1', 'new_password_confirm': 'baru-baru-1'});
+      expect(find.text('Sandi berhasil diganti.'), findsOneWidget);
+      expect(find.text('lama-lama'), findsNothing); // dikosongkan setelah berhasil
     });
   });
 }

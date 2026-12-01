@@ -26,7 +26,20 @@ export function withCommunity(handler: Handler) {
   };
 }
 
-type MemberHandler = (member: MemberContext, req: NextRequest, params: Record<string, string>) => Promise<NextResponse>;
+/** Membaca isi permintaan sebagai objek JSON (maks. `maxBytes`). Mengembalikan objek, atau respons kesalahan 400/413 siap kirim. */
+export async function readJsonObject(req: NextRequest, maxBytes = 4_000): Promise<Record<string, unknown> | NextResponse> {
+  const raw = await req.text();
+  if (raw.length > maxBytes) return NextResponse.json({ error: "Data terlalu besar" }, { status: 413 });
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("bukan objek");
+    return parsed as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: "Isi permintaan harus berupa JSON" }, { status: 400 });
+  }
+}
+
+type MemberHandler =(member: MemberContext, req: NextRequest, params: Record<string, string>) => Promise<NextResponse>;
 
 /**
  * Pembungkus endpoint /api/v1 khusus warga login (cookie sesi): 401 bila belum login atau bukan anggota aktif.

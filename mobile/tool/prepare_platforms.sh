@@ -15,6 +15,11 @@ fi
 sed -i.bak 's#android:label="[^"]*"#android:label="Kampung Digital"#' "$MANIFEST"
 rm -f "$MANIFEST.bak"
 
+# Ikon aplikasi dan splash screen native (gambar di assets/icon/, dibuat tool/make_icons.py).
+flutter pub get
+dart run flutter_launcher_icons
+dart run flutter_native_splash:create
+
 # Tanda tangan rilis Android yang TETAP. Tanpa ini setiap build ditandatangani kunci debug acak milik
 # mesin CI, dan Android menolak memasang update di atas versi lama (tanda tangan berbeda).
 # Isi 4 variabel lingkungan (di CI: GitHub Secrets); lihat README bagian "Kunci tanda tangan Android".

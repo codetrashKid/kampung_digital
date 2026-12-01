@@ -4,10 +4,10 @@ import { redirect } from "next/navigation";
 import { writeAudit } from "@/lib/admin-queries";
 import { endSession, isAuthConfigured, requireMember, startSession } from "@/lib/auth";
 import { isDbConfigured } from "@/lib/db";
-import { hashPassword, verifyPassword } from "@/lib/password";
+import { hashPassword } from "@/lib/password";
 import { getCurrentCommunity } from "@/lib/queries";
 import { clientIp } from "@/lib/request";
-import { authenticateResident } from "@/lib/resident-auth";
+import { authenticateResident, checkCurrentPassword } from "@/lib/resident-auth";
 import {
   INVITE_ERROR,
   THROTTLE,
@@ -21,7 +21,6 @@ import {
   RegisterError,
   anonymizeAccount,
   countFailures,
-  getMyAccount,
   recordFailure,
   registerResident,
   setPasswordHash,
@@ -114,16 +113,9 @@ export async function updateProfileAction(_prev: FormState, formData: FormData):
   redirect("/akun?pesan=tersimpan");
 }
 
-/** Memverifikasi sandi saat ini dengan pembatasan laju yang sama seperti login. */
-async function checkCurrentPassword(userId: string, phone: string, communityId: string, password: string): Promise<string | null> {
-  if (isThrottled(await countFailures("login-akun", phone, THROTTLE.windowMinutes), THROTTLE.accountMax)) return THROTTLE_ERROR;
-  const acc = await getMyAccount(communityId, userId);
-  if (!acc || !verifyPassword(password, acc.password_hash)) {
-    await recordFailure("login-akun", phone);
-    await sleep(300);
-    return "Sandi saat ini salah.";
-  }
-  return null;
+/** Memverifikasi sandi saat ini (fungsi bersama dengan API mobile); mengembalikan pesan kesalahan atau null. */
+async function currentPasswordProblem(userId: string, phone: string, communityId: string, password: string): Promise<string | null> {
+  return (await checkCurrentPassword(userId, phone, communityId, password))?.error ?? null;
 }
 
 export async function changePasswordAction(_prev: FormState, formData: FormData): Promise<FormState> {
@@ -131,7 +123,7 @@ export async function changePasswordAction(_prev: FormState, formData: FormData)
   const parsed = parsePasswordChange(formData);
   if (!parsed.ok) return { errors: parsed.errors };
   try {
-    const problem = await checkCurrentPassword(user.id, user.phone, community.id, parsed.value.current);
+    const problem = await currentPasswordProblem(user.id, user.phone, community.id, parsed.value.current);
     if (problem) return { errors: [problem] };
     await setPasswordHash(user.id, hashPassword(parsed.value.next));
     await writeAudit(community.id, user.id, "resident.password", "user", user.id);
@@ -150,7 +142,7 @@ export async function deleteAccountAction(_prev: FormState, formData: FormData):
   const password = String(formData.get("confirm_password") ?? "");
   if (!password) return { errors: ["Masukkan sandi Anda untuk mengonfirmasi."] };
   try {
-    const problem = await checkCurrentPassword(user.id, user.phone, community.id, password);
+    const problem = await currentPasswordProblem(user.id, user.phone, community.id, password);
     if (problem) return { errors: [problem] };
     await anonymizeAccount(user.id);
     await writeAudit(community.id, user.id, "resident.delete", "user", user.id);
