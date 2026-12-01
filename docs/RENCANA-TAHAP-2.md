@@ -6,7 +6,7 @@ Status per 1 Desember 2026 (lihat "Catatan serah terima" tepat di bawah).
 
 ## Catatan serah terima (baca ini dulu)
 
-**Posisi terakhir:** perubahan langkah 3 (direktori + info grup mobile) **belum di-commit**; commit sebelumnya `07293fb`; belum ada `git push`. Web: `npm run typecheck`, 162 tes, dan build lolos. Mobile: `flutter analyze` bersih, 63 tes lolos.
+**Posisi terakhir:** semua perubahan sudah di-commit (terakhir `8233d6f`, direktori + info grup mobile); belum ada `git push`. Web: `npm run typecheck`, 165 tes, dan build lolos. Mobile: `flutter analyze` bersih, 68 tes lolos.
 
 **Sudah selesai sejak 27 Nov:** Fase B (direktori warga `/direktori`, ekspor CSV terbatas), Fase C (moderasi chat `/admin/chat`, retensi `npm run chat:purge`), Fase E tahap 1 (header keamanan, batas laporan chat, dokumen [KEPATUHAN-DAN-KEAMANAN.md](KEPATUHAN-DAN-KEAMANAN.md)), Fase D langkah 1-3 (login mobile dengan token Bearer, tab Chat, direktori warga, info grup).
 
