@@ -2,16 +2,16 @@
 
 Dokumen ini adalah **daftar langkah** agar pekerjaan besar bisa dicicil tanpa lupa. Centang (`[x]`) saat selesai dan perbarui bila ada keputusan baru. Aturan kerja tetap di [AGENTS.md](../AGENTS.md).
 
-Status per 30 November 2026 (lihat "Catatan serah terima" tepat di bawah).
+Status per 1 Desember 2026 (lihat "Catatan serah terima" tepat di bawah).
 
 ## Catatan serah terima (baca ini dulu)
 
-**Posisi terakhir:** semua perubahan sudah di-commit (terakhir `769490b`); belum ada `git push`. Web: `npm run typecheck`, 162 tes, dan build lolos. Mobile: `flutter analyze` bersih, 63 tes lolos.
+**Posisi terakhir:** perubahan langkah 3 (direktori + info grup mobile) **belum di-commit**; commit sebelumnya `07293fb`; belum ada `git push`. Web: `npm run typecheck`, 162 tes, dan build lolos. Mobile: `flutter analyze` bersih, 63 tes lolos.
 
-**Sudah selesai sejak 27 Nov:** Fase B (direktori warga `/direktori`, ekspor CSV terbatas), Fase C (moderasi chat `/admin/chat`, retensi `npm run chat:purge`), Fase E tahap 1 (header keamanan, batas laporan chat, dokumen [KEPATUHAN-DAN-KEAMANAN.md](KEPATUHAN-DAN-KEAMANAN.md)), Fase D langkah 1-2 (login mobile dengan token Bearer, tab Chat).
+**Sudah selesai sejak 27 Nov:** Fase B (direktori warga `/direktori`, ekspor CSV terbatas), Fase C (moderasi chat `/admin/chat`, retensi `npm run chat:purge`), Fase E tahap 1 (header keamanan, batas laporan chat, dokumen [KEPATUHAN-DAN-KEAMANAN.md](KEPATUHAN-DAN-KEAMANAN.md)), Fase D langkah 1-3 (login mobile dengan token Bearer, tab Chat, direktori warga, info grup).
 
 **Langkah berikutnya (urut saran):**
-1. Fase D: **direktori warga di mobile** (butuh endpoint baru `/api/v1/directory`, hanya nama + blok bagi yang setuju, hanya warga login) dan layar **info grup** (anggota, keluarkan, keluar, kode baru; API-nya sudah ada).
+1. Fase D sisanya: **profil di mobile** (ubah data diri/sandi, perlu endpoint baru) dan notifikasi (butuh izin Anda, lihat di bawah).
 2. Pengujian nyata: jalankan di emulator/perangkat dan terhadap server asli; **tes end-to-end di browser** untuk chat, moderasi, direktori, ekspor (belum pernah diklik, semua baru diuji dengan tes unit/server palsu dan query ke database).
 3. Fase E sisanya (lihat daftar di bawah): ulasan keamanan menyeluruh (`/security-review` hanya menilai perubahan yang belum di-commit; untuk seluruh kode perlu sub-agent), CSP.
 
@@ -119,7 +119,8 @@ Fitur:
 
 - [x] Layar masuk + penyimpanan token aman (30 Nov 2026): tab Akun, `/api/v1/auth/login` + `/auth/me`, token Bearer. Pendaftaran dengan kode undangan masih lewat web (`/daftar`). Diuji dengan `flutter analyze` dan `flutter test`; **belum dicoba di perangkat/emulator** dan belum terhadap server asli.
 - [x] Daftar percakapan dan layar chat (30 Nov 2026): tab Chat, polling, kirim/hapus/laporkan, buat dan gabung grup. Belum ada layar info grup (anggota, keluarkan anggota, keluar grup, kode baru) di mobile; itu masih lewat web. Diuji dengan server palsu; belum di perangkat/emulator.
-- [ ] Profil dan direktori warga.
+- [x] Direktori warga dan info grup di mobile (1 Des 2026): `GET /api/v1/directory`, tombol Direktori di tab Chat, layar info grup (anggota, kode baru, keluarkan, keluar). Diuji dengan server palsu; belum di perangkat/emulator.
+- [ ] Profil (ubah data diri dan sandi) di mobile; saat ini masih lewat web.
 - [ ] Notifikasi push (Firebase Cloud Messaging adalah layanan Google = pihak ketiga baru, **butuh izin Anda**).
 - [ ] API versi `/api/v1` tetap kompatibel; fitur baru memakai endpoint baru. Rilis lewat sistem update wajib yang sudah ada.
 

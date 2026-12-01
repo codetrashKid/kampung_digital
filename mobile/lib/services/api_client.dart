@@ -293,6 +293,33 @@ class ApiClient {
         },
       );
 
+  /// Info grup: anggota, apakah pemanggil pemilik, dan kode gabung (hanya untuk pemilik).
+  Future<GroupInfo> getGroupInfo(String channelId) async => _parse(
+        await _getJson('/api/v1/chat/channels/${Uri.encodeComponent(channelId)}/info'),
+        (j) => GroupInfo.fromJson(j['data'] as Map<String, dynamic>),
+      );
+
+  /// Pemilik membuat kode gabung baru (kode lama tidak berlaku lagi); mengembalikan kode baru.
+  Future<String> regenerateJoinCode(String channelId) async => _parse(
+        await _sendJson('POST', '/api/v1/chat/channels/${Uri.encodeComponent(channelId)}/join-code'),
+        (j) => (j['data'] as Map<String, dynamic>)['join_code'] as String,
+      );
+
+  Future<void> leaveGroup(String channelId) async {
+    await _sendJson('POST', '/api/v1/chat/channels/${Uri.encodeComponent(channelId)}/leave');
+  }
+
+  /// Pemilik mengeluarkan anggota lain.
+  Future<void> removeGroupMember(String channelId, String userId) async {
+    await _sendJson('DELETE', '/api/v1/chat/channels/${Uri.encodeComponent(channelId)}/members/${Uri.encodeComponent(userId)}');
+  }
+
+  /// Direktori warga (butuh login): hanya nama + blok warga yang setuju tampil. [query] kosong = semua (maks. 100).
+  Future<List<DirectoryEntry>> listDirectory({String query = ''}) async => _parse(
+        await _getJson('/api/v1/directory', query: query.isEmpty ? null : {'q': query}),
+        (j) => (j['data'] as List<dynamic>).map((e) => DirectoryEntry.fromJson(e as Map<String, dynamic>)).toList(),
+      );
+
   /// Alamat server + jenis kegagalan, mis. "https://x.vercel.app: waktu habis".
   String _describe(Object e) {
     final what = e is TimeoutException

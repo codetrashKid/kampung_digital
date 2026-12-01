@@ -6,6 +6,7 @@ import '../services/auth_controller.dart';
 import '../utils/format.dart';
 import '../widgets/common.dart';
 import 'chat_room_screen.dart';
+import 'directory_screen.dart';
 
 /// Daftar percakapan: saluran lingkungan dan grup yang diikuti, dengan jumlah pesan belum dibaca.
 class ChatListScreen extends StatefulWidget {
@@ -103,6 +104,13 @@ class _ChatListScreenState extends State<ChatListScreen> {
       appBar: AppBar(
         title: const Text('Chat Warga'),
         actions: [
+          IconButton(
+            tooltip: 'Direktori warga',
+            icon: const Icon(Icons.contacts_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => DirectoryScreen(api: widget.api, auth: widget.auth)),
+            ),
+          ),
           IconButton(tooltip: 'Gabung grup', icon: const Icon(Icons.login), onPressed: _joinGroup),
           IconButton(tooltip: 'Buat grup', icon: const Icon(Icons.group_add_outlined), onPressed: _createGroup),
         ],

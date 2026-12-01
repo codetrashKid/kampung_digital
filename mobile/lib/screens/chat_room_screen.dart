@@ -7,6 +7,7 @@ import '../services/api_client.dart';
 import '../services/auth_controller.dart';
 import '../utils/format.dart';
 import '../widgets/common.dart';
+import 'group_info_screen.dart';
 
 /// Selang polling pesan baru (tanpa koneksi terbuka terus-menerus; cocok dengan hosting serverless).
 const chatPollInterval = Duration(seconds: 4);
@@ -214,10 +215,25 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> with WidgetsBindingObse
     }
   }
 
+  /// Info grup; bila pengguna keluar dari grup, layar obrolan ikut ditutup.
+  Future<void> _openInfo() async {
+    final left = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => GroupInfoScreen(api: widget.api, auth: widget.auth, channelId: widget.channel.id, channelName: widget.channel.name),
+      ),
+    );
+    if (left == true && mounted) Navigator.of(context).pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.channel.name)),
+      appBar: AppBar(
+        title: Text(widget.channel.name),
+        actions: [
+          if (widget.channel.isGroup) IconButton(tooltip: 'Info grup', icon: const Icon(Icons.info_outline), onPressed: _openInfo),
+        ],
+      ),
       body: Column(
         children: [
           Expanded(child: _body()),

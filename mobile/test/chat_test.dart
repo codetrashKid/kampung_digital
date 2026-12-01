@@ -28,9 +28,13 @@ Map<String, Object?> _msg(int seq, String name, String body, {String sender = 'u
 
 /// Server palsu chat. Mengatur jawaban dan mencatat semua permintaan.
 class _ChatServer {
-  _ChatServer({this.role = 'warga'});
+  _ChatServer({this.role = 'warga', this.groupOwner = true});
 
   final String role;
+
+  /// Apakah pengguna pemilik grup "Ronda Malam" (ch3).
+  final bool groupOwner;
+  String joinCode = 'ABCD2345';
   int channelsStatus = 200;
   bool canWrite = true;
   bool muted = false;
@@ -100,6 +104,40 @@ class _ChatServer {
     }
     if (path == '/api/v1/chat/groups') {
       return _json({'data': {'id': 'ch9', 'name': 'Arisan', 'join_code': 'KODE9876'}}, 201);
+    }
+    if (path == '/api/v1/chat/channels/ch3/messages') {
+      return _json({'data': [], 'can_write': true, 'muted': false}, 200);
+    }
+    if (path == '/api/v1/chat/channels/ch3/read') return _json({'ok': true}, 200);
+    if (path == '/api/v1/chat/channels/ch3/info') {
+      return _json({
+        'data': {
+          'id': 'ch3',
+          'name': 'Ronda Malam',
+          'is_owner': groupOwner,
+          'join_code': groupOwner ? joinCode : null,
+          'members': [
+            {'user_id': 'u1', 'name': 'Budi', 'is_owner': groupOwner},
+            {'user_id': 'u2', 'name': 'Sari', 'is_owner': !groupOwner},
+          ],
+        },
+      }, 200);
+    }
+    if (path == '/api/v1/chat/channels/ch3/join-code') {
+      joinCode = 'BARU5678';
+      return _json({'data': {'join_code': joinCode}}, 200);
+    }
+    if (path == '/api/v1/chat/channels/ch3/leave') return _json({'ok': true}, 200);
+    if (path == '/api/v1/chat/channels/ch3/members/u2') {
+      return groupOwner ? _json({'ok': true}, 200) : _json({'error': 'Anda tidak berhak mengeluarkan anggota ini.'}, 403);
+    }
+    if (path == '/api/v1/directory') {
+      final q = (req.url.queryParameters['q'] ?? '').toLowerCase();
+      final all = [
+        {'user_id': 'u2', 'full_name': 'Sari', 'address_block': 'Blok A'},
+        {'user_id': 'u3', 'full_name': 'Joko', 'address_block': null},
+      ];
+      return _json({'data': all.where((e) => q.isEmpty || (e['full_name'] as String).toLowerCase().contains(q)).toList(), 'limit': 100}, 200);
     }
     return http.Response('tidak ada', 404);
   }
@@ -300,6 +338,92 @@ void main() {
     await tester.pumpAndSettle();
     expect(jsonDecode(server.where('/api/v1/chat/groups', method: 'POST').single.body), {'name': 'Arisan'});
     expect(find.text('KODE9876'), findsOneWidget);
+    await _teardown(tester);
+  });
+
+  testWidgets('direktori warga: tampil nama + blok, cari, dan tidak ada nomor HP', (tester) async {
+    final server = _ChatServer();
+    await _openChatTab(tester, server);
+    await tester.tap(find.byTooltip('Direktori warga'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sari'), findsOneWidget);
+    expect(find.text('Blok A'), findsOneWidget);
+    expect(find.text('Blok belum diisi'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'jok');
+    await tester.tap(find.byTooltip('Cari'));
+    await tester.pumpAndSettle();
+    expect(server.where('/api/v1/directory').last.url.queryParameters['q'], 'jok');
+    expect(find.text('Sari'), findsNothing);
+    expect(find.text('Joko'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'zzz');
+    await tester.tap(find.byTooltip('Cari'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tidak ada warga yang cocok.'), findsOneWidget);
+    await _teardown(tester);
+  });
+
+  Future<void> openGroupInfo(WidgetTester tester) async {
+    await tester.tap(find.text('Ronda Malam'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Info grup'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('saluran lingkungan tidak punya tombol info grup', (tester) async {
+    final server = _ChatServer();
+    await _openChatTab(tester, server);
+    await tester.tap(find.text('Obrolan Warga'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Info grup'), findsNothing);
+    await _teardown(tester);
+  });
+
+  testWidgets('info grup (pemilik): kode, anggota, kode baru, dan keluarkan anggota', (tester) async {
+    final server = _ChatServer();
+    await _openChatTab(tester, server);
+    await openGroupInfo(tester);
+    expect(find.text('ABCD2345'), findsOneWidget);
+    expect(find.text('Budi (Anda)'), findsOneWidget);
+    expect(find.text('Anggota (2)'), findsOneWidget);
+
+    await tester.tap(find.text('Buat kode baru'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Buat kode'));
+    await tester.pumpAndSettle();
+    expect(server.where('/api/v1/chat/channels/ch3/join-code', method: 'POST'), hasLength(1));
+    expect(find.text('BARU5678'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Keluarkan Sari'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Keluarkan'));
+    await tester.pumpAndSettle();
+    expect(server.where('/api/v1/chat/channels/ch3/members/u2', method: 'DELETE'), hasLength(1));
+    await _teardown(tester);
+  });
+
+  testWidgets('info grup (bukan pemilik): tanpa kode dan tanpa tombol keluarkan', (tester) async {
+    final server = _ChatServer(groupOwner: false);
+    await _openChatTab(tester, server);
+    await openGroupInfo(tester);
+    expect(find.text('Kode gabung'), findsNothing);
+    expect(find.text('Buat kode baru'), findsNothing);
+    expect(find.byTooltip('Keluarkan Sari'), findsNothing);
+    expect(find.text('Pemilik grup'), findsOneWidget);
+    await _teardown(tester);
+  });
+
+  testWidgets('keluar dari grup: setelah konfirmasi kembali ke daftar percakapan', (tester) async {
+    final server = _ChatServer();
+    await _openChatTab(tester, server);
+    await openGroupInfo(tester);
+    await tester.tap(find.text('Keluar dari grup'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Keluar'));
+    await tester.pumpAndSettle();
+    expect(server.where('/api/v1/chat/channels/ch3/leave', method: 'POST'), hasLength(1));
+    expect(find.text('Chat Warga'), findsOneWidget); // kembali ke daftar
     await _teardown(tester);
   });
 }

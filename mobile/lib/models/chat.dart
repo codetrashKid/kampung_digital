@@ -79,3 +79,52 @@ class MessagesPage {
         muted: j['muted'] as bool? ?? false,
       );
 }
+
+/// Satu anggota grup (hanya nama; tanpa nomor HP/alamat).
+class GroupMember {
+  const GroupMember({required this.userId, required this.name, required this.isOwner});
+
+  final String userId;
+  final String name;
+  final bool isOwner;
+
+  factory GroupMember.fromJson(Map<String, dynamic> j) => GroupMember(
+        userId: j['user_id'] as String,
+        name: j['name'] as String? ?? 'Warga',
+        isOwner: j['is_owner'] as bool? ?? false,
+      );
+}
+
+/// Info grup (`GET /api/v1/chat/channels/{id}/info`). [joinCode] hanya terisi untuk pemilik grup.
+class GroupInfo {
+  const GroupInfo({required this.id, required this.name, required this.members, required this.isOwner, this.joinCode});
+
+  final String id;
+  final String name;
+  final List<GroupMember> members;
+  final bool isOwner;
+  final String? joinCode;
+
+  factory GroupInfo.fromJson(Map<String, dynamic> j) => GroupInfo(
+        id: j['id'] as String,
+        name: j['name'] as String,
+        members: (j['members'] as List<dynamic>).map((e) => GroupMember.fromJson(e as Map<String, dynamic>)).toList(),
+        isOwner: j['is_owner'] as bool? ?? false,
+        joinCode: j['join_code'] as String?,
+      );
+}
+
+/// Satu warga di direktori (hanya nama + blok; warga yang setuju tampil).
+class DirectoryEntry {
+  const DirectoryEntry({required this.userId, required this.fullName, this.addressBlock});
+
+  final String userId;
+  final String fullName;
+  final String? addressBlock;
+
+  factory DirectoryEntry.fromJson(Map<String, dynamic> j) => DirectoryEntry(
+        userId: j['user_id'] as String,
+        fullName: j['full_name'] as String,
+        addressBlock: j['address_block'] as String?,
+      );
+}
