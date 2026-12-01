@@ -7,6 +7,9 @@ Kategori: `Ditambahkan`, `Diubah`, `Diperbaiki`, `Dihapus`, `Keamanan`.
 
 ## [Belum dirilis]
 
+### Ditambahkan
+- **Notifikasi push lewat Firebase Cloud Messaging** (Fase D; diizinkan pemilik proyek 1 Des 2026). Pengumuman yang diterbitkan dikirim ke semua warga aktif (sekali per pengumuman lewat `announcements.push_sent_at`, jadi edit tidak mengirim ulang); pesan baru di grup (anggota lain) dan saluran "Pengumuman RT" juga memicu notifikasi, "Obrolan Warga" tidak. Isi pesan chat tidak dikirim, hanya nama pengirim dan nama kanal. Server: migrasi `0010` (`device_tokens`, `announcements.push_sent_at`), `POST`/`DELETE /api/v1/devices`, pengirim FCM HTTP v1 tanpa dependensi baru (`src/lib/push.ts`, JWT RS256 lewat `node:crypto`), env opsional `FCM_SERVICE_ACCOUNT_JSON`; tanpa env itu notifikasi mati. Token dibuang saat keluar, saat akun dihapus, dan bila FCM menolaknya. Mobile: dependensi baru `firebase_core` dan `firebase_messaging`, kunci Firebase lewat `--dart-define` (tanpa `google-services.json`), perangkat didaftarkan saat masuk dan dilepas saat keluar, izin `POST_NOTIFICATIONS` ditambahkan di `prepare_platforms.sh`, CI membaca 4 variabel `FIREBASE_*`. Tes: 12 tes server baru, 7 tes mobile baru. **Belum diuji dengan Firebase sungguhan dan di perangkat**; migrasi 0010 belum diterapkan ke database. Belum ada: iOS (butuh kunci APNs), ketuk notifikasi untuk membuka layar tertentu, notifikasi saat aplikasi di layar depan.
+
 ### Diubah
 - Pemeriksaan sandi saat ini (ganti sandi/hapus akun) dipindah ke fungsi bersama `checkCurrentPassword` di `src/lib/resident-auth.ts` agar web dan API mobile memakai aturan dan pembatasan yang sama.
 

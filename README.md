@@ -10,7 +10,7 @@ Portal web (dan nanti aplikasi mobile) yang menghubungkan warga dengan usaha dan
 
 - Beranda lingkungan: profil, pengumuman, usaha terpopuler
 - Direktori usaha: pencarian nama, filter kategori, detail usaha, jam buka, tombol pesan via WhatsApp
-- API JSON `/api/v1` (dipakai web dan aplikasi Flutter): `auth/login` + `auth/me` (login warga untuk mobile, token Bearer), `directory` (direktori warga, butuh login), `account` + `account/password` (profil dan ganti sandi, butuh login), `home`, `categories`, `businesses` (+ `businesses/{slug}`), `reports` (GET daftar publik, POST kirim laporan), `app-version` (cek update wajib), `health`
+- API JSON `/api/v1` (dipakai web dan aplikasi Flutter): `auth/login` + `auth/me` (login warga untuk mobile, token Bearer), `directory` (direktori warga, butuh login), `account` + `account/password` (profil dan ganti sandi, butuh login), `home`, `categories`, `businesses` (+ `businesses/{slug}`), `devices` (daftar/hapus token notifikasi perangkat, butuh login), `reports` (GET daftar publik, POST kirim laporan), `app-version` (cek update wajib), `health`
 - **Panel admin (CMS)** di `/admin`: kelola usaha, pengumuman, agenda, dan laporan warga
 - **Chat warga** (butuh login): `/chat` berisi saluran "Pengumuman RT" (hanya pengurus menulis) dan "Obrolan Warga"; pesan diperbarui berkala (polling). Jalankan `npm run db:migrate` agar tabel chat (migrasi 0007) ada. Warga bisa membuat grup dan mengundang tetangga lewat kode gabung (jalankan juga migrasi 0008). Admin lingkungan dapat mengunduh data warga sebagai CSV dari menu **Data warga** (dicatat di audit). Warga yang login juga bisa melihat **Direktori warga** (`/direktori`, hanya nama dan blok bagi yang memilih tampil). Pengurus memoderasi lewat menu **Moderasi chat** di CMS (hapus pesan yang dilaporkan, bisukan pengirim; migrasi 0009). Pesan lama dibersihkan manual dengan `npm run chat:purge` (hitung saja) atau `npm run chat:purge -- --apply` (hapus permanen; masa simpan 365 hari).
 - **Laporan warga**: warga melapor di `/lapor` tanpa login, pengurus menindaklanjuti di panel, dan laporan yang disetujui tampil di `/laporan`
@@ -145,6 +145,17 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000   # emulator Android
 - **GitHub Actions** (`.github/workflows/mobile.yml`): setiap perubahan di `mobile/` menjalankan analyze + test, lalu membangun APK Android (di Linux) dan iOS (di macOS). Hasilnya diunduh dari tab *Actions > Artifacts*.
 - APK rilis masih ditandatangani kunci debug dan build iOS memakai `--no-codesign`. Untuk Play Store / App Store perlu keystore dan sertifikat Apple Developer (belum disiapkan).
 
+### Notifikasi push (Firebase)
+
+Aplikasi mobile bisa menerima notifikasi untuk **pengumuman baru** (semua warga aktif), pesan baru di **grup** yang diikuti, dan pesan di saluran **Pengumuman RT**. Isi pesan chat tidak ikut dikirim ke Firebase atau layar kunci; hanya nama pengirim dan nama kanal. Opsional: tanpa konfigurasi di bawah, notifikasi mati dan semuanya tetap berjalan.
+
+1. Buat proyek di [Firebase Console](https://console.firebase.google.com), tambahkan aplikasi **Android** dengan package `id.kampungdigital.kampung_digital`.
+2. **Server**: Project settings > Service accounts > *Generate new private key*, lalu isi `FCM_SERVICE_ACCOUNT_JSON` di Vercel (isi file JSON-nya, atau base64-nya).
+3. **Aplikasi**: dari Project settings > Your apps, isi 4 variabel repositori GitHub (Settings > Secrets and variables > Actions > Variables): `FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_SENDER_ID`, `FIREBASE_PROJECT_ID`. Untuk `flutter run` lokal, beri `--dart-define` dengan nama yang sama.
+4. Jalankan `npm run db:migrate` (migrasi 0010), lalu bangun ulang APK. Warga diminta izin notifikasi saat masuk.
+
+iOS butuh kunci APNs dari akun Apple Developer yang dihubungkan di Firebase; belum disiapkan, jadi notifikasi baru untuk Android.
+
 ## Deploy gratis
 
 1. Buat database gratis (Neon atau Supabase), jalankan `npm run db:migrate` (dan `npm run admin:create`) dari komputer Anda dengan `DATABASE_URL` database tersebut.
@@ -156,6 +167,7 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000   # emulator Android
 | `DATABASE_URL` | Connection string database. Supabase: **Transaction pooler** (port **6543**, bukan 5432 yang cepat penuh), sandi di-URL-encode |
 | `DEFAULT_COMMUNITY_SLUG` | Slug lingkungan, mis. `contoh-kampung` |
 | `AUTH_SECRET` | Kunci acak minimal 32 karakter, **buat yang baru untuk produksi** (jangan pakai milik lokal) |
+| `FCM_SERVICE_ACCOUNT_JSON` | (Opsional) Kunci akun layanan Firebase untuk notifikasi push; lihat bagian Notifikasi push |
 
 4. Klik Deploy. `vercel.json` sudah mengatur region fungsi ke Tokyo (`hnd1`) agar dekat dengan database Supabase di `ap-northeast-1`; ubah bila database Anda di region lain.
 5. Setelah dapat alamat `https://nama-proyek.vercel.app`, isi variabel repositori GitHub **`API_BASE_URL`** dengan alamat itu (tanpa `/api/v1`) agar build aplikasi mobile menunjuk ke sana. Cek dulu `https://nama-proyek.vercel.app/api/v1/health`.

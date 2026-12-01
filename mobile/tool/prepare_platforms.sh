@@ -11,6 +11,10 @@ MANIFEST=android/app/src/main/AndroidManifest.xml
 if ! grep -q 'android.permission.INTERNET' "$MANIFEST"; then
   sed -i.bak 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application#' "$MANIFEST"
 fi
+# Android 13+ mewajibkan izin ini agar notifikasi push bisa tampil.
+if ! grep -q 'android.permission.POST_NOTIFICATIONS' "$MANIFEST"; then
+  sed -i.bak 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <application#' "$MANIFEST"
+fi
 # Nama aplikasi yang tampil di layar utama.
 sed -i.bak 's#android:label="[^"]*"#android:label="Kampung Digital"#' "$MANIFEST"
 rm -f "$MANIFEST.bak"

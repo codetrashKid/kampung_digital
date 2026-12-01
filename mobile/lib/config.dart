@@ -14,3 +14,14 @@ const int appBuildNumber = int.fromEnvironment('BUILD_NUMBER', defaultValue: 0);
 
 /// Nama versi untuk ditampilkan (mis. 0.1.0).
 const String appVersionName = String.fromEnvironment('APP_VERSION', defaultValue: 'dev');
+
+/// Konfigurasi Firebase untuk notifikasi push (Firebase Console > Project settings > Your apps).
+/// Semua kosong = notifikasi dimatikan dan aplikasi tetap berjalan normal. Diisi lewat `--dart-define`
+/// agar tidak ada nilai proyek di repositori.
+const String firebaseApiKey = String.fromEnvironment('FIREBASE_API_KEY');
+const String firebaseAppId = String.fromEnvironment('FIREBASE_APP_ID');
+const String firebaseSenderId = String.fromEnvironment('FIREBASE_SENDER_ID');
+const String firebaseProjectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
+
+bool get firebaseConfigured =>
+    firebaseApiKey.isNotEmpty && firebaseAppId.isNotEmpty && firebaseSenderId.isNotEmpty && firebaseProjectId.isNotEmpty;

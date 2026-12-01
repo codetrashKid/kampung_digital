@@ -17,7 +17,7 @@ Status per 1 Desember 2026 (lihat "Catatan serah terima" tepat di bawah).
 
 **Menunggu keputusan/tindakan Anda (saya tidak bisa melakukannya):**
 - Push ke GitHub supaya CI membangun APK, lalu uji APK di perangkat.
-- Notifikasi push memakai Firebase (layanan Google, pihak ketiga baru): perlu izin eksplisit.
+- Penyiapan notifikasi push: buat proyek Firebase, isi `FCM_SERVICE_ACCOUNT_JSON` di Vercel dan 4 variabel `FIREBASE_*` di GitHub, jalankan `npm run db:migrate` (0010), bangun ulang APK (lihat README).
 - Pesan chat milik akun yang dihapus: tetap sampai retensi 365 hari habis; putuskan apakah ikut dihapus saat akun dihapus.
 - Cadangan Supabase + uji pemulihan, database produksi terpisah, domain + HTTPS, kunci tanda tangan Android, akun Apple Developer (langkah di KEPATUHAN-DAN-KEAMANAN.md).
 - Tinjauan hukum atas `/privasi` dan dokumen kepatuhan; jawaban atas keputusan 2 dan 3 (data warga, siapa melihat) masih memakai usulan awal.
@@ -121,7 +121,7 @@ Fitur:
 - [x] Daftar percakapan dan layar chat (30 Nov 2026): tab Chat, polling, kirim/hapus/laporkan, buat dan gabung grup. Belum ada layar info grup (anggota, keluarkan anggota, keluar grup, kode baru) di mobile; itu masih lewat web. Diuji dengan server palsu; belum di perangkat/emulator.
 - [x] Direktori warga dan info grup di mobile (1 Des 2026): `GET /api/v1/directory`, tombol Direktori di tab Chat, layar info grup (anggota, kode baru, keluarkan, keluar). Diuji dengan server palsu; belum di perangkat/emulator.
 - [x] Profil (ubah data diri dan sandi) di mobile (1 Des 2026): `/api/v1/account`. Hapus akun masih lewat web. Ikon + splash ditambahkan (belum dilihat di perangkat). **Menu pengurus di mobile: belum, diputuskan ditunda (1 Des 2026)**; pengurus memakai panel web `/admin`.
-- [ ] Notifikasi push (Firebase Cloud Messaging adalah layanan Google = pihak ketiga baru, **butuh izin Anda**).
+- [x] Notifikasi push (1 Des 2026, izin Firebase diberikan pemilik): pengumuman ke semua warga, grup, dan saluran Pengumuman RT. Kode, tes, dan dokumentasi selesai; **belum dicoba dengan proyek Firebase sungguhan dan perangkat**, migrasi 0010 belum diterapkan, iOS menunggu kunci APNs. Langkah penyiapan: README, bagian Notifikasi push.
 - [ ] API versi `/api/v1` tetap kompatibel; fitur baru memakai endpoint baru. Rilis lewat sistem update wajib yang sudah ada.
 
 ## Fase E: Keamanan dan kepatuhan (sebelum dibuka ke warga sungguhan)

@@ -240,6 +240,18 @@ class ApiClient {
     }
   }
 
+  // ---------- Notifikasi push (butuh login) ----------
+
+  /// Daftarkan token perangkat agar menerima notifikasi (`platform`: android/ios).
+  Future<void> registerDevice(String token, String platform) async {
+    await _sendJson('POST', '/api/v1/devices', body: {'token': token, 'platform': platform});
+  }
+
+  /// Hentikan notifikasi ke perangkat ini (dipanggil saat keluar).
+  Future<void> unregisterDevice(String token) async {
+    await _sendJson('DELETE', '/api/v1/devices', body: {'token': token});
+  }
+
   // ---------- Chat (butuh login) ----------
 
   Future<List<ChatChannel>> listChannels() async => _parse(

@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { withMember } from "@/lib/api";
 import {
   CHAT_THROTTLE_ERROR,
@@ -12,6 +12,7 @@ import {
   parseSeq,
 } from "@/lib/chat";
 import { countRecentMessages, getChannelAccess, getMutedUntil, insertMessage, listMessages } from "@/lib/chat-queries";
+import { notifyChatMessage } from "@/lib/push-queries";
 import { isUuid } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
@@ -64,5 +65,7 @@ export const POST = withMember(async ({ community, user, role }, req: NextReques
     return NextResponse.json({ error: CHAT_THROTTLE_ERROR }, { status: 429 });
   }
   const message = await insertMessage(community.id, id, user.id, parsed.value);
+  // Kirim notifikasi setelah respons selesai (Vercel menunggu sampai `after` rampung); tidak pernah menggagalkan kirim pesan.
+  after(() => notifyChatMessage(community.id, channel, user.id, message.sender_name));
   return NextResponse.json({ data: message }, { status: 201 });
 });

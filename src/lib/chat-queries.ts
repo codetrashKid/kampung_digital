@@ -57,13 +57,13 @@ export async function listMyChannels(communityId: string, userId: string): Promi
   return rows;
 }
 
-export type ChannelAccess = { id: string; kind: "saluran" | "grup"; name: string; staff_only_write: boolean };
+export type ChannelAccess = { id: string; kind: "saluran" | "grup"; slug: string | null; name: string; staff_only_write: boolean };
 
 /** Kanal bila warga berhak mengaksesnya (saluran: semua warga aktif; grup: hanya anggota), selain itu null. */
 export async function getChannelAccess(communityId: string, userId: string, channelId: string): Promise<ChannelAccess | null> {
   const sql = getDb();
   const rows = await sql<ChannelAccess[]>`
-    select c.id, c.kind, c.name, c.staff_only_write
+    select c.id, c.kind, c.slug, c.name, c.staff_only_write
     from chat_channels c
     where c.id = ${channelId} and c.community_id = ${communityId} and c.deleted_at is null
       and (c.kind = 'saluran' or exists (

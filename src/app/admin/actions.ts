@@ -1,5 +1,6 @@
 "use server";
 
+import { after } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import {
   createAnnouncement,
@@ -25,6 +26,7 @@ import { deleteMessage, getMessageSender, muteUser, resolveMessageReports, unmut
 import { endSession, isAuthConfigured, loadAdmin, requireAdmin, requireSuperAdmin, startSession } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import { hashPassword, verifyPassword } from "@/lib/password";
+import { notifyAnnouncement } from "@/lib/push-queries";
 import { getCurrentCommunity } from "@/lib/queries";
 import { clientIp } from "@/lib/request";
 import {
@@ -348,6 +350,8 @@ export async function saveAnnouncementAction(id: string | null, _prev: FormState
       entityId = await createAnnouncement(community.id, user.id, parsed.value);
     }
     await writeAudit(community.id, user.id, id ? "announcement.update" : "announcement.create", "announcement", entityId!);
+    // Pengumuman aktif dikirim sebagai notifikasi push ke semua warga (sekali saja; lihat notifyAnnouncement).
+    if (parsed.value.status === "active") after(() => notifyAnnouncement(community.id, entityId!));
   } catch (err) {
     if (isNextControl(err)) throw err;
     console.error(err);
