@@ -17,4 +17,6 @@ mobile/build/
 *.jks
 *.keystore
 keystore-base64.txt
+kampung-digital-767bd-firebase-adminsdk-fbsvc-0d13929280.json
+google-services.json
 mobile/tool/keystore-out/
