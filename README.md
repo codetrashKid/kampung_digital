@@ -15,6 +15,8 @@ Portal web (dan nanti aplikasi mobile) yang menghubungkan warga dengan usaha dan
 - **Chat warga** (butuh login): `/chat` berisi saluran "Pengumuman RT" (hanya pengurus menulis) dan "Obrolan Warga"; pesan diperbarui berkala (polling). Jalankan `npm run db:migrate` agar tabel chat (migrasi 0007) ada. Warga bisa membuat grup dan mengundang tetangga lewat kode gabung (jalankan juga migrasi 0008). Admin lingkungan dapat mengunduh data warga sebagai CSV dari menu **Data warga** (dicatat di audit). Warga yang login juga bisa melihat **Direktori warga** (`/direktori`, hanya nama dan blok bagi yang memilih tampil). Pengurus memoderasi lewat menu **Moderasi chat** di CMS (hapus pesan yang dilaporkan, bisukan pengirim; migrasi 0009). Pesan lama dibersihkan manual dengan `npm run chat:purge` (hitung saja) atau `npm run chat:purge -- --apply` (hapus permanen; masa simpan 365 hari).
 - **Laporan warga**: warga melapor di `/lapor` tanpa login, pengurus menindaklanjuti di panel, dan laporan yang disetujui tampil di `/laporan`
 - **Akun warga dengan kode undangan**, data warga, dan pembatasan percobaan login
+- **Data privat warga** (opsional): NIK dan nomor KK di `/akun/data-privat`, terenkripsi, hanya ditampilkan kepada pemiliknya (perlu `PRIVATE_DATA_KEY` dan migrasi 0012; lihat bagian *Data privat warga*)
+- **CCTV untuk pengurus** (`/admin/cctv`, migrasi 0013): daftar kamera, pilihan rekam, dan masa simpan; lihat bagian *CCTV*
 - **Sistem rilis aplikasi**: pengecekan versi, update wajib/opsional, dikelola dari panel admin
 - Tema visual Jakarta (siluet kota senja dengan Monas)
 - Aplikasi mobile Flutter (Android dan iOS) seperti web: Beranda (pengumuman, agenda, laporan, usaha), Usaha (cari, kategori, jam buka, WhatsApp), Laporan warga (form Lapor dibuka dari tombol "Buat laporan"), tab Chat (saluran, grup, info grup, direktori warga, kirim pesan; butuh masuk), dan tab Akun (masuk warga dengan nomor HP + sandi, ubah data diri dan sandi; daftar lewat kode undangan di web). Ikon dan splash dibuat otomatis saat build (`mobile/tool/make_icons.py` bila desain diubah)
@@ -140,6 +142,29 @@ Fitur ini mati sampai Supabase Storage disiapkan (aplikasi tetap jalan; form lap
 
 Alur: klien mengecilkan foto lalu mengunggahnya satu per satu ke `POST /api/v1/report-photos`, lalu mengirim laporan beserta `photos` (path + token) ke `POST /api/v1/reports`. Foto yang tidak pernah dilampirkan ke laporan tinggal di bucket; bersihkan manual dari dashboard Supabase bila perlu (pembersihan otomatis belum ada).
 
+## Data privat warga
+
+Fitur ini mati sampai kunci enkripsi diisi.
+
+1. Buat kunci: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+2. Isi sebagai `PRIVATE_DATA_KEY` di `.env.local` dan di Vercel (Environment Variables).
+3. **Cadangkan kunci itu** di tempat aman, terpisah dari cadangan database. Bila hilang atau diganti, data tersimpan tidak bisa dibuka.
+4. Jalankan `npm run db:migrate` (migrasi `0012`).
+
+Pengurus tidak punya halaman, ekspor, atau API untuk data ini, dan atur ulang sandi oleh pengurus menghapusnya. Batasnya: siapa pun yang memegang database **dan** kunci (pengelola teknis, termasuk pemilik akun Vercel) tetap bisa membukanya.
+
+## CCTV
+
+Situs hanya menyimpan daftar dan pengaturan kamera. Video disiarkan dan direkam oleh perangkat di lokasi, misalnya komputer yang menjalankan [MediaMTX](https://github.com/bluenviron/mediamtx) dan mengambil RTSP dari kamera.
+
+1. Jalankan `npm run db:migrate` (migrasi `0013`).
+2. Pastikan kamera mendukung RTSP (uji dengan VLC).
+3. Di **Panel Pengurus > CCTV**, tambah kamera, atur rekam dan masa simpan.
+4. Buka **Ubah**, salin konfigurasi ke bagian `paths:` pada `mediamtx.yml`, ganti kode verifikasi dan IP kamera di perangkat. Ulangi bila pengaturan diubah.
+5. Isi **Alamat tonton** (mis. `http://localhost:8888/gerbang`). `http://` hanya diterima untuk jaringan lokal.
+
+Batas saat ini: pengaturan belum disinkronkan otomatis ke perangkat, dan menonton dari luar jaringan belum disiapkan. Pembatasan "khusus pengurus" berlaku pada halaman situs; alamat siarannya sendiri harus diamankan di perangkat, jadi **jangan membukanya ke internet tanpa perlindungan login**.
+
 ## Aplikasi mobile (Flutter)
 
 Butuh [Flutter SDK](https://docs.flutter.dev/get-started/install) (channel stable, minimal 3.47 karena memakai paket `material_ui`). Folder `android/` dan `ios/` tidak disimpan di git; dibuat oleh skrip:
@@ -179,6 +204,7 @@ iOS butuh kunci APNs dari akun Apple Developer yang dihubungkan di Firebase; bel
 | `DATABASE_URL` | Connection string database. Supabase: **Transaction pooler** (port **6543**, bukan 5432 yang cepat penuh), sandi di-URL-encode |
 | `DEFAULT_COMMUNITY_SLUG` | Slug lingkungan, mis. `contoh-kampung` |
 | `AUTH_SECRET` | Kunci acak minimal 32 karakter, **buat yang baru untuk produksi** (jangan pakai milik lokal) |
+| `PRIVATE_DATA_KEY` | (Opsional) Kunci enkripsi NIK/KK; lihat bagian Data privat warga |
 | `FCM_SERVICE_ACCOUNT_JSON` | (Opsional) Kunci akun layanan Firebase untuk notifikasi push; lihat bagian Notifikasi push |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` | (Opsional) Foto lampiran laporan; lihat bagian Foto laporan. `SUPABASE_SERVICE_ROLE_KEY` rahasia, hanya di server |
 

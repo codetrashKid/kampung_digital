@@ -54,6 +54,8 @@ export default function AdminShell({ userName, roleLabel, communityName, isSuper
           <NavLink href="/admin/usaha" label="Usaha & Jasa" icon="store" className="nav-item" onClick={close} />
           <NavLink href="/admin/pengumuman" label="Pengumuman" icon="megaphone" className="nav-item" onClick={close} />
           <NavLink href="/admin/agenda" label="Agenda" icon="calendar" className="nav-item" onClick={close} />
+          <div className="nav-group">Keamanan</div>
+          <NavLink href="/admin/cctv" label="CCTV" icon="eye" className="nav-item" onClick={close} />
           <div className="nav-group">Warga</div>
           <NavLink href="/admin/laporan" label="Laporan warga" icon="flag" className="nav-item" onClick={close} />
           <NavLink href="/admin/chat" label="Moderasi chat" icon="shield" className="nav-item" onClick={close} />

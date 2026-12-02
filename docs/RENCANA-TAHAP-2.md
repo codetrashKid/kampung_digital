@@ -6,6 +6,28 @@ Status per 2 Desember 2026 (lihat "Catatan serah terima" tepat di bawah).
 
 ## Catatan serah terima (baca ini dulu)
 
+### Dijeda 2 Desember 2026: data privat warga dan CCTV (lanjutkan dari sini)
+
+**Keadaan:** kode kedua fitur sudah di-commit. `npm run typecheck`, 218 tes, dan build lolos. Migrasi `0012` dan `0013` sudah diterapkan ke database pengembangan (2 Des 2026); belum dicoba dengan kamera.
+
+- [x] Data privat warga (NIK, No. KK) terenkripsi di web, `/akun/data-privat`.
+- [x] Halaman CCTV pengurus, `/admin/cctv` (daftar kamera, rekam ya/tidak, hapus otomatis N hari, contoh konfigurasi MediaMTX).
+- [x] `PRIVATE_DATA_KEY` dibuat di `.env.local` (2 Des 2026).
+- [x] `PRIVATE_DATA_KEY` diisi di Vercel (dikonfirmasi pemilik, 2 Des 2026).
+- [ ] **Cadangkan kuncinya** (README, bagian Data privat warga).
+- [x] `npm run db:migrate` di database pengembangan (0012, 0013; 2 Des 2026).
+- [ ] `npm run db:migrate` di database produksi (bila terpisah) **sebelum deploy** (hapus akun dan atur ulang sandi memakai tabel baru).
+- [x] Kedua fitur dicoba di browser (dikonfirmasi pemilik, 2 Des 2026), lalu di-commit.
+- [ ] Tes RTSP kamera EZVIZ rumah di VLC (aktifkan RTSP di aplikasi EZVIZ; kode verifikasi jangan ditulis di repo atau chat). Tipe kamera: EZVIZ C6N, `CS-C6N`, versi `B0-1G2WF`.
+- [ ] Pasang MediaMTX di komputer rumah dan uji siaran, rekaman, serta hapus otomatis.
+- [ ] Sinkron otomatis pengaturan web ke MediaMTX (belum dibuat; sekarang disalin manual).
+- [ ] Putuskan akses dari luar rumah: Tailscale, Cloudflare Tunnel, atau WiFi rumah saja (layanan pihak ketiga butuh persetujuan; batas paket gratis belum dicek). Lindungi alamat siaran sebelum dibuka ke internet.
+- [ ] Putuskan komputer yang menyala 24 jam dan kapasitas disk (1 Mbps, 7 hari: sekitar 76 GB per kamera).
+- [ ] Belum ada di mobile: data privat dan CCTV.
+- [x] Tujuan pengumpulan NIK/KK (dijawab pemilik, 2 Des 2026): pencatatan saja. Perlu ditinjau lagi untuk UU PDP.
+
+### Catatan sebelumnya
+
 **Posisi terakhir:** semua commit sudah di-push, `origin/main` = `2d49eea` (notifikasi push Firebase). Web: `npm run typecheck` dan 186 tes lolos (2 Des; build tidak dijalankan ulang). Mobile: terakhir `flutter analyze` bersih dan 71 tes lolos (1 Des, belum dijalankan ulang setelah notifikasi push).
 
 **Sudah selesai sejak 27 Nov:** Fase B (direktori warga `/direktori`, ekspor CSV terbatas), Fase C (moderasi chat `/admin/chat`, retensi `npm run chat:purge`), Fase E tahap 1 (header keamanan, batas laporan chat, dokumen [KEPATUHAN-DAN-KEAMANAN.md](KEPATUHAN-DAN-KEAMANAN.md)), Fase D (login mobile dengan token Bearer, tab Chat, direktori warga, info grup, profil, ikon + splash, notifikasi push; kode selesai, belum diuji di perangkat).
@@ -17,7 +39,7 @@ Status per 2 Desember 2026 (lihat "Catatan serah terima" tepat di bawah).
 
 **Menunggu keputusan/tindakan Anda (saya tidak bisa melakukannya):**
 - Pantau CI GitHub (sudah di-push) agar APK terbangun, lalu uji APK di perangkat.
-- Penyiapan notifikasi push: buat proyek Firebase, isi `FCM_SERVICE_ACCOUNT_JSON` di Vercel dan 4 variabel `FIREBASE_*` di GitHub, jalankan `npm run db:migrate` (0010), bangun ulang APK (lihat README).
+- ~~Penyiapan notifikasi push (Firebase, env, migrasi 0010, APK)~~: notifikasi dan ketuk-ke-chat sudah diuji berhasil (dikonfirmasi pemilik, 2 Des 2026).
 - Pesan chat milik akun yang dihapus: tetap sampai retensi 365 hari habis; putuskan apakah ikut dihapus saat akun dihapus.
 - Cadangan Supabase + uji pemulihan, database produksi terpisah, domain + HTTPS, kunci tanda tangan Android, akun Apple Developer (langkah di KEPATUHAN-DAN-KEAMANAN.md).
 - Tinjauan hukum atas `/privasi` dan dokumen kepatuhan; jawaban atas keputusan 2 dan 3 (data warga, siapa melihat) masih memakai usulan awal.
@@ -112,7 +134,7 @@ Fitur:
 - [x] Anti-spam: batas 10 pesan per menit, panjang maks 2000, bersihkan karakter kontrol (sudah ada sejak fondasi chat).
 - [x] Kebijakan retensi (30 Nov 2026): `npm run chat:purge` (dry-run default; pesan aktif 365 hari, pesan terhapus 30 hari, laporan belum ditinjau ditahan) dan penegasan di `/privasi` bahwa pengurus tidak membaca grup privat. Dijalankan manual; belum ada penjadwalan otomatis.
 - [ ] Tes unit dan uji end-to-end.
-- [x] Foto lampiran **laporan warga** (2 Des 2026): web dan mobile, Supabase Storage privat, lihat README bagian Foto laporan. Belum dicoba dengan Storage sungguhan; migrasi 0011 belum diterapkan; bucket dan env belum dibuat.
+- [x] Foto lampiran **laporan warga** (2 Des 2026): web dan mobile, Supabase Storage privat, lihat README bagian Foto laporan. Belum dicoba dengan Storage sungguhan; migrasi 0011 sudah diterapkan ke database pengembangan; bucket dan env belum dipastikan.
 - [ ] Ditunda: lampiran foto di chat, pesan suara, panggilan.
 
 ## Fase D: Aplikasi mobile
@@ -122,7 +144,9 @@ Fitur:
 - [x] Daftar percakapan dan layar chat (30 Nov 2026): tab Chat, polling, kirim/hapus/laporkan, buat dan gabung grup. Belum ada layar info grup (anggota, keluarkan anggota, keluar grup, kode baru) di mobile; itu masih lewat web. Diuji dengan server palsu; belum di perangkat/emulator.
 - [x] Direktori warga dan info grup di mobile (1 Des 2026): `GET /api/v1/directory`, tombol Direktori di tab Chat, layar info grup (anggota, kode baru, keluarkan, keluar). Diuji dengan server palsu; belum di perangkat/emulator.
 - [x] Profil (ubah data diri dan sandi) di mobile (1 Des 2026): `/api/v1/account`. Hapus akun masih lewat web. Ikon + splash ditambahkan (belum dilihat di perangkat). **Menu pengurus di mobile: belum, diputuskan ditunda (1 Des 2026)**; pengurus memakai panel web `/admin`.
-- [x] Notifikasi push (1 Des 2026, izin Firebase diberikan pemilik): pengumuman ke semua warga, grup, dan saluran Pengumuman RT. Kode, tes, dan dokumentasi selesai; **belum dicoba dengan proyek Firebase sungguhan dan perangkat**, migrasi 0010 belum diterapkan, iOS menunggu kunci APNs. Ketuk notifikasi membuka ruang chat atau Beranda (2 Des 2026; belum dicoba di perangkat). Langkah penyiapan: README, bagian Notifikasi push.
+- [x] Notifikasi push (1 Des 2026, izin Firebase diberikan pemilik): pengumuman ke semua warga, grup, dan saluran Pengumuman RT. Ketuk notifikasi membuka ruang chat atau Beranda (2 Des 2026). Langkah penyiapan: README, bagian Notifikasi push.
+  - [x] **Sudah diuji** (dikonfirmasi pemilik proyek, 2 Des 2026): notifikasi push masuk, dan ketuk notifikasi di aplikasi langsung membuka chat.
+  - [ ] iOS: menunggu kunci APNs.
 - [ ] API versi `/api/v1` tetap kompatibel; fitur baru memakai endpoint baru. Rilis lewat sistem update wajib yang sudah ada.
 
 ## Fase E: Keamanan dan kepatuhan (sebelum dibuka ke warga sungguhan)

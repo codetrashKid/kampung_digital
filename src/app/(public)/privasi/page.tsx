@@ -18,7 +18,12 @@ export default function PrivacyPage() {
         <li><strong>Saat melapor tanpa akun:</strong> uraian laporan dan, bila Anda mau, foto (maksimal 3; lokasi GPS pada foto dibuang). Nama dan nomor HP bersifat opsional. Foto hanya terlihat pengurus, dan tampil publik hanya bila pengurus menyetujui laporan. Hindari memotret wajah atau plat nomor.</li>
         <li><strong>Teknis:</strong> catatan aktivitas pengurus di panel, dan penanda keamanan (hash, bukan IP asli) untuk membatasi percobaan masuk dan spam.</li>
       </ul>
-      <p>Kami <strong>tidak</strong> meminta NIK, nomor KK, atau dokumen identitas.</p>
+      <p>
+        NIK dan nomor KK <strong>tidak wajib</strong> dan tidak diminta saat mendaftar. Bila Anda memilih mengisinya di menu Akun,
+        keduanya disimpan terenkripsi dan tidak ditampilkan kepada pengurus maupun warga lain. Pengelola teknis sistem yang
+        memegang database dan kunci enkripsi secara teknis tetap dapat membukanya. Data ini dihapus bila Anda menghapusnya,
+        menghapus akun, atau pengurus mengatur ulang sandi Anda. Kami tidak meminta foto dokumen identitas.
+      </p>
 
       <h2>Untuk apa data dipakai</h2>
       <ul>
@@ -33,6 +38,12 @@ export default function PrivacyPage() {
         <li><strong>Warga lain</strong> hanya melihat nama dan blok Anda bila Anda memilih tampil di direktori warga. Pilihan ini bisa diubah kapan saja.</li>
         <li>Nomor HP dan sandi Anda tidak ditampilkan ke warga lain. Data tidak dijual atau dibagikan ke pihak ketiga untuk iklan.</li>
       </ul>
+
+      <h2>CCTV lingkungan</h2>
+      <p>
+        Bila lingkungan memakai CCTV, siaran dikelola dari panel dan hanya untuk pengurus. Rekaman, bila diaktifkan, disimpan pada
+        perangkat di lokasi dan dihapus otomatis sesuai masa simpan yang diatur pengurus pada perangkat tersebut.
+      </p>
 
       <h2>Chat warga</h2>
       <ul>

@@ -22,7 +22,7 @@ export default function ResetPasswordForm({ action }: Props) {
         className="btn btn-light btn-sm"
         disabled={pending}
         onClick={(e) => {
-          if (!window.confirm("Atur ulang sandi warga ini? Sandi lama tidak berlaku lagi.")) e.preventDefault();
+          if (!window.confirm("Atur ulang sandi warga ini? Sandi lama tidak berlaku lagi, dan data privat warga (NIK/KK) dihapus.")) e.preventDefault();
         }}
       >
         {pending ? "Memproses…" : "Atur ulang sandi"}

@@ -162,6 +162,18 @@ export async function setPasswordHash(userId: string, hash: string): Promise<voi
 }
 
 /**
+ * Atur ulang sandi oleh pengurus. Data privat ikut dihapus: pengurus mengetahui sandi sementara, jadi tanpa ini
+ * ia bisa masuk sebagai warga dan melihatnya.
+ */
+export async function resetPasswordByAdmin(userId: string, hash: string): Promise<void> {
+  const sql = getDb();
+  await sql.begin(async (tx) => {
+    await tx`delete from resident_private_data where user_id = ${userId}`;
+    await tx`update users set password_hash = ${hash} where id = ${userId}`;
+  });
+}
+
+/**
  * Hapus akun atas permintaan pemilik: data pribadi dikosongkan (anonimisasi), profil warga dihapus,
  * keanggotaan ditangguhkan. Baris users tetap ada (soft delete) agar relasi lama tidak rusak.
  */
@@ -169,6 +181,7 @@ export async function anonymizeAccount(userId: string): Promise<void> {
   const sql = getDb();
   await sql.begin(async (tx) => {
     await tx`delete from residents where user_id = ${userId}`;
+    await tx`delete from resident_private_data where user_id = ${userId}`;
     await tx`delete from device_tokens where user_id = ${userId}`;
     await tx`update community_members set status = 'suspended' where user_id = ${userId}`;
     await tx`

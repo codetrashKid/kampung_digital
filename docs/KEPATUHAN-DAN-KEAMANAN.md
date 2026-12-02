@@ -7,7 +7,7 @@ Dokumen kerja untuk pemilik proyek. **Ini bukan nasihat hukum**: bagian UU PDP a
 | Kewajiban / hak (ringkas) | Kondisi saat ini | Celah / tindak lanjut |
 |---|---|---|
 | **Dasar pemrosesan: persetujuan** yang jelas dan terpisah | Pendaftaran meminta persetujuan penggunaan data (centang) dan menyimpan `residents.consented_at`; tautan ke `/privasi`. | Teks `/privasi` masih draf; nama penyelenggara dan kontak belum diisi. Tinjau hukum. |
-| **Minimisasi data** | Hanya nama, nomor HP, blok/nomor rumah, RT/RW. Tanpa NIK/KK. Chat hanya menampilkan nama pengirim. | Pertahankan; setiap kolom baru harus dibenarkan. |
+| **Minimisasi data** | Hanya nama, nomor HP, blok/nomor rumah, RT/RW. NIK/KK opsional, terenkripsi, hanya ditampilkan ke pemiliknya. Chat hanya menampilkan nama pengirim. | Pertahankan; setiap kolom baru harus dibenarkan. |
 | **Hak akses dan koreksi** | Warga melihat dan mengubah data di `/akun`. | Belum ada "unduh data saya" bagi warga (ekspor mandiri). Pertimbangkan. |
 | **Hak penghapusan / penarikan persetujuan** | Hapus akun di `/akun` = anonimisasi (nama/nomor dikosongkan, profil alamat dihapus, keanggotaan ditangguhkan). | Pesan chat lama milik akun terhapus tetap ada dengan nama "Warga (akun dihapus)" sampai kedaluwarsa lewat retensi (365 hari). Putuskan apakah pesan ikut dihapus saat akun dihapus. |
 | **Pembatasan penyimpanan** | Retensi chat: `npm run chat:purge` (365 hari; terhapus 30 hari). Catatan `auth_attempts` belum dibersihkan otomatis. | Jalankan `chat:purge` berkala (manual); tambahkan pembersihan `auth_attempts` (dengan persetujuan). Belum ada retensi untuk `audit_logs` dan laporan warga. |
@@ -16,7 +16,7 @@ Dokumen kerja untuk pemilik proyek. **Ini bukan nasihat hukum**: bagian UU PDP a
 | **Pemberitahuan kegagalan pelindungan data** (insiden) | Disebut di `/privasi`, belum ada prosedur. | Tulis prosedur insiden (siapa, berapa lama, kepada siapa memberi tahu; UU PDP menyebut 3 x 24 jam). Lihat bagian 4. |
 | **Pengendali dan prosesor** | Pengurus lingkungan = pengendali; Supabase/Vercel = prosesor. | Pastikan ada penunjukan penanggung jawab dan perjanjian pemrosesan dengan penyedia; perhatikan lokasi server database (transfer data lintas negara). |
 | **Anak** | Tidak ada pembatasan usia. | Tambahkan ketentuan usia minimum di `/privasi` dan pendaftaran bila perlu. |
-| **Penilaian dampak (DPIA)** | Belum. | Tinjau apakah diperlukan (skala besar/data khusus). Saat ini tidak ada data sensitif spesifik. |
+| **Penilaian dampak (DPIA)** | Belum. | Tinjau apakah diperlukan (skala besar/data khusus). NIK/KK (opsional; tujuan menurut pemilik proyek, 2 Des 2026: pencatatan saja) berisiko tinggi bila bocor; tinjau kebutuhan DPIA dan tujuan pengumpulannya sebelum dipakai warga sungguhan. |
 
 ## 2. Cadangan dan pemulihan database (Supabase)
 
@@ -52,4 +52,4 @@ Saat ini hanya ada satu database (dipakai pengembangan). Sebelum membuka ke warg
 2. Isi `DATABASE_URL` produksi **hanya** di Environment Variables Vercel (jangan di `.env.local` komputer pengembangan).
 3. Jalankan `npm run db:migrate` ke database produksi (dari komputer Anda, dengan `DATABASE_URL` sementara), **jangan** jalankan `db/seed.sql` (data contoh fiktif).
 4. Buat akun admin pertama dengan `npm run admin:create`, atur `DEFAULT_COMMUNITY_SLUG` dan buat lingkungan sungguhan.
-5. `AUTH_SECRET` produksi harus berbeda dari pengembangan.
+5. `AUTH_SECRET` produksi harus berbeda dari pengembangan. Begitu juga `PRIVATE_DATA_KEY`; cadangkan terpisah dari cadangan database.

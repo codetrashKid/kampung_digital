@@ -84,7 +84,7 @@ export default async function ResidentDetailPage({ params, searchParams }: Props
         <section className="panel">
           <h2>Lupa sandi</h2>
           <p className="muted small">
-            Buat sandi sementara bila warga lupa sandi. Sandi hanya tampil sekali; sampaikan langsung ke warga, lalu minta warga menggantinya di menu Akun.
+            Buat sandi sementara bila warga lupa sandi. Sandi hanya tampil sekali; sampaikan langsung ke warga, lalu minta warga menggantinya di menu Akun. Demi keamanan, data privat warga (NIK/KK) ikut dihapus dan perlu diisi ulang oleh warga.
           </p>
           <ResetPasswordForm action={resetResidentPasswordAction.bind(null, r.user_id)} />
         </section>

@@ -63,6 +63,12 @@ export default async function AccountPage({ searchParams }: Props) {
       </section>
 
       <section className="section">
+        <h2>Data privat</h2>
+        <p className="muted small">NIK dan nomor KK (opsional), tidak ditampilkan kepada pengurus.</p>
+        <p><Link href="/akun/data-privat" className="btn btn-light btn-sm">Kelola data privat</Link></p>
+      </section>
+
+      <section className="section">
         <h2>Ganti sandi</h2>
         <ActionForm action={changePasswordAction} cancelHref="/akun" cancelLabel="Batal" submitLabel="Ganti sandi">
           <TextField name="current_password" label="Sandi saat ini" type="password" required autoComplete="current-password" maxLength={200} />

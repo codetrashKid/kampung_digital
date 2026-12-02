@@ -1,3 +1,4 @@
+import type { CameraInput } from "./cctv";
 import { getDb } from "./db";
 import { slugify, type AnnouncementInput, type BusinessInput, type EventInput, type ReleaseInput } from "./validation";
 
@@ -260,6 +261,52 @@ export async function softDeleteEvent(communityId: string, id: string): Promise<
   const sql = getDb();
   const rows = await sql`
     update events set deleted_at = now()
+    where community_id = ${communityId} and id = ${id} and deleted_at is null returning id`;
+  return rows.length > 0;
+}
+
+// ---------- CCTV ----------
+
+export type AdminCamera = CameraInput & { id: string };
+
+export async function adminListCameras(communityId: string) {
+  const sql = getDb();
+  return sql<AdminCamera[]>`
+    select id, name, location_text, stream_key, view_url, record_enabled, retention_days, is_active
+    from cctv_cameras where community_id = ${communityId} and deleted_at is null
+    order by name limit 100`;
+}
+
+export async function adminGetCamera(communityId: string, id: string) {
+  const sql = getDb();
+  const rows = await sql<AdminCamera[]>`
+    select id, name, location_text, stream_key, view_url, record_enabled, retention_days, is_active
+    from cctv_cameras where community_id = ${communityId} and id = ${id} and deleted_at is null limit 1`;
+  return rows[0] ?? null;
+}
+
+export async function createCamera(communityId: string, createdBy: string, v: CameraInput): Promise<string> {
+  const sql = getDb();
+  const [row] = await sql<{ id: string }[]>`
+    insert into cctv_cameras (community_id, name, location_text, stream_key, view_url, record_enabled, retention_days, is_active, created_by)
+    values (${communityId}, ${v.name}, ${v.location_text}, ${v.stream_key}, ${v.view_url}, ${v.record_enabled}, ${v.retention_days}, ${v.is_active}, ${createdBy})
+    returning id`;
+  return row.id;
+}
+
+export async function updateCamera(communityId: string, id: string, v: CameraInput): Promise<boolean> {
+  const sql = getDb();
+  const rows = await sql`
+    update cctv_cameras set name = ${v.name}, location_text = ${v.location_text}, stream_key = ${v.stream_key},
+      view_url = ${v.view_url}, record_enabled = ${v.record_enabled}, retention_days = ${v.retention_days}, is_active = ${v.is_active}
+    where community_id = ${communityId} and id = ${id} and deleted_at is null returning id`;
+  return rows.length > 0;
+}
+
+export async function softDeleteCamera(communityId: string, id: string): Promise<boolean> {
+  const sql = getDb();
+  const rows = await sql`
+    update cctv_cameras set deleted_at = now()
     where community_id = ${communityId} and id = ${id} and deleted_at is null returning id`;
   return rows.length > 0;
 }

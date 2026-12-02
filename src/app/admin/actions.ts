@@ -5,6 +5,9 @@ import { notFound, redirect } from "next/navigation";
 import {
   createAnnouncement,
   createBusiness,
+  createCamera,
+  softDeleteCamera,
+  updateCamera,
   createEvent,
   createRelease,
   setBusinessStatus,
@@ -21,6 +24,7 @@ import {
   updateEvent,
   writeAudit,
 } from "@/lib/admin-queries";
+import { parseCamera } from "@/lib/cctv";
 import { parseMuteDays } from "@/lib/chat";
 import { deleteMessage, getMessageSender, muteUser, resolveMessageReports, unmuteUser } from "@/lib/chat-queries";
 import { endSession, isAuthConfigured, loadAdmin, requireAdmin, requireSuperAdmin, startSession } from "@/lib/auth";
@@ -48,7 +52,7 @@ import {
   setInviteActive,
   setMemberRole,
   setMemberStatus,
-  setPasswordHash,
+  resetPasswordByAdmin,
 } from "@/lib/resident-queries";
 import { PUBLISH_STATUSES, REPORT_STATUSES, isUuid, parseAnnouncement, parseBusiness, parseEvent, parseRelease } from "@/lib/validation";
 
@@ -193,7 +197,7 @@ export async function resetResidentPasswordAction(userId: string, _prev: ResetPa
   await loadManageable(community.id, { id: user.id, role }, userId);
   try {
     const temp = generateTempPassword();
-    await setPasswordHash(userId, hashPassword(temp));
+    await resetPasswordByAdmin(userId, hashPassword(temp));
     await writeAudit(community.id, user.id, "member.password_reset", "user", userId);
     return { password: temp };
   } catch (err) {
@@ -397,6 +401,38 @@ export async function deleteEventAction(id: string): Promise<void> {
   if (!(await softDeleteEvent(community.id, id))) notFound();
   await writeAudit(community.id, user.id, "event.delete", "event", id);
   redirect("/admin/agenda?pesan=dihapus");
+}
+
+// ---------- CCTV ----------
+
+export async function saveCameraAction(id: string | null, _prev: FormState, formData: FormData): Promise<FormState> {
+  const { user, community } = await requireAdmin();
+  if (id) requireId(id);
+  const parsed = parseCamera(formData);
+  if (!parsed.ok) return { errors: parsed.errors };
+  try {
+    let entityId = id;
+    if (id) {
+      if (!(await updateCamera(community.id, id, parsed.value))) notFound();
+    } else {
+      entityId = await createCamera(community.id, user.id, parsed.value);
+    }
+    await writeAudit(community.id, user.id, id ? "cctv.update" : "cctv.create", "cctv_camera", entityId!);
+  } catch (err) {
+    if (isNextControl(err)) throw err;
+    if ((err as { code?: string }).code === "23505") return { errors: ["Kode siaran sudah dipakai kamera lain."] };
+    console.error(err);
+    return { errors: [GENERIC_ERROR] };
+  }
+  redirect("/admin/cctv?pesan=tersimpan");
+}
+
+export async function deleteCameraAction(id: string): Promise<void> {
+  const { user, community } = await requireAdmin();
+  requireId(id);
+  if (!(await softDeleteCamera(community.id, id))) notFound();
+  await writeAudit(community.id, user.id, "cctv.delete", "cctv_camera", id);
+  redirect("/admin/cctv?pesan=dihapus");
 }
 
 /** notFound() dan redirect() bekerja dengan melempar error khusus; jangan ditelan oleh try/catch. */
