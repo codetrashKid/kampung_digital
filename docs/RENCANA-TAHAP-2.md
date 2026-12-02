@@ -2,21 +2,21 @@
 
 Dokumen ini adalah **daftar langkah** agar pekerjaan besar bisa dicicil tanpa lupa. Centang (`[x]`) saat selesai dan perbarui bila ada keputusan baru. Aturan kerja tetap di [AGENTS.md](../AGENTS.md).
 
-Status per 1 Desember 2026 (lihat "Catatan serah terima" tepat di bawah).
+Status per 2 Desember 2026 (lihat "Catatan serah terima" tepat di bawah).
 
 ## Catatan serah terima (baca ini dulu)
 
-**Posisi terakhir:** sudah di-push sampai `3891521`; setelah itu ada commit profil mobile, ikon + splash, dan animasi jalan di web (lihat `git log`), **belum di-push**. Web: `npm run typecheck`, 174 tes, dan build lolos. Mobile: `flutter analyze` bersih, 71 tes lolos.
+**Posisi terakhir:** semua commit sudah di-push, `origin/main` = `2d49eea` (notifikasi push Firebase). Web: `npm run typecheck` dan 186 tes lolos (2 Des; build tidak dijalankan ulang). Mobile: terakhir `flutter analyze` bersih dan 71 tes lolos (1 Des, belum dijalankan ulang setelah notifikasi push).
 
-**Sudah selesai sejak 27 Nov:** Fase B (direktori warga `/direktori`, ekspor CSV terbatas), Fase C (moderasi chat `/admin/chat`, retensi `npm run chat:purge`), Fase E tahap 1 (header keamanan, batas laporan chat, dokumen [KEPATUHAN-DAN-KEAMANAN.md](KEPATUHAN-DAN-KEAMANAN.md)), Fase D langkah 1-3 (login mobile dengan token Bearer, tab Chat, direktori warga, info grup).
+**Sudah selesai sejak 27 Nov:** Fase B (direktori warga `/direktori`, ekspor CSV terbatas), Fase C (moderasi chat `/admin/chat`, retensi `npm run chat:purge`), Fase E tahap 1 (header keamanan, batas laporan chat, dokumen [KEPATUHAN-DAN-KEAMANAN.md](KEPATUHAN-DAN-KEAMANAN.md)), Fase D (login mobile dengan token Bearer, tab Chat, direktori warga, info grup, profil, ikon + splash, notifikasi push; kode selesai, belum diuji di perangkat).
 
 **Langkah berikutnya (urut saran):**
-1. Fase D sisanya: **profil di mobile** (ubah data diri/sandi, perlu endpoint baru) dan notifikasi (butuh izin Anda, lihat di bawah).
+1. Fase D di sisi kode sudah selesai (menu pengurus di mobile sengaja ditunda). Sisanya penyiapan Firebase oleh Anda (lihat di bawah).
 2. Pengujian nyata: jalankan di emulator/perangkat dan terhadap server asli; **tes end-to-end di browser** untuk chat, moderasi, direktori, ekspor (belum pernah diklik, semua baru diuji dengan tes unit/server palsu dan query ke database).
 3. Fase E sisanya (lihat daftar di bawah): ulasan keamanan menyeluruh (`/security-review` hanya menilai perubahan yang belum di-commit; untuk seluruh kode perlu sub-agent), CSP.
 
 **Menunggu keputusan/tindakan Anda (saya tidak bisa melakukannya):**
-- Push ke GitHub supaya CI membangun APK, lalu uji APK di perangkat.
+- Pantau CI GitHub (sudah di-push) agar APK terbangun, lalu uji APK di perangkat.
 - Penyiapan notifikasi push: buat proyek Firebase, isi `FCM_SERVICE_ACCOUNT_JSON` di Vercel dan 4 variabel `FIREBASE_*` di GitHub, jalankan `npm run db:migrate` (0010), bangun ulang APK (lihat README).
 - Pesan chat milik akun yang dihapus: tetap sampai retensi 365 hari habis; putuskan apakah ikut dihapus saat akun dihapus.
 - Cadangan Supabase + uji pemulihan, database produksi terpisah, domain + HTTPS, kunci tanda tangan Android, akun Apple Developer (langkah di KEPATUHAN-DAN-KEAMANAN.md).
