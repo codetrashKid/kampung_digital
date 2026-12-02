@@ -22,6 +22,21 @@ if [ -f "$PLIST" ] && ! grep -q 'NSCameraUsageDescription' "$PLIST"; then
     for(i=1;i<=NR;i++){ if(i==k){print "	<key>NSCameraUsageDescription</key>"; print "	<string>Untuk memotret masalah yang Anda laporkan ke pengurus.</string>"; print "	<key>NSPhotoLibraryUsageDescription</key>"; print "	<string>Untuk memilih foto lampiran laporan ke pengurus.</string>"} print l[i]}}' "$PLIST" > "$PLIST.new"
   mv "$PLIST.new" "$PLIST"
 fi
+# Lint "vital" untuk build rilis crash di beberapa plugin (mis. image_picker_android: "Unexpected failure during
+# lint analysis of ExifDataCopier.java"; bug lint, bukan kode kita) dan menggagalkan seluruh build APK.
+# Tugas lintVital* dilewati di semua subproyek. `flutter analyze` dan `flutter test` tetap memeriksa kode Dart.
+ROOT_GRADLE=android/build.gradle.kts
+if [ -f "$ROOT_GRADLE" ] && ! grep -q 'lintVital' "$ROOT_GRADLE"; then
+  cat >> "$ROOT_GRADLE" <<'GRADLE'
+
+// Dilewati: lint rilis crash di plugin tertentu (lihat mobile/tool/prepare_platforms.sh).
+subprojects {
+    tasks.configureEach {
+        if (name.startsWith("lintVital")) enabled = false
+    }
+}
+GRADLE
+fi
 # Nama aplikasi yang tampil di layar utama.
 sed -i.bak 's#android:label="[^"]*"#android:label="Kampung Digital"#' "$MANIFEST"
 rm -f "$MANIFEST.bak"
