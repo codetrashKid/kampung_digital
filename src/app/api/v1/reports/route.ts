@@ -1,14 +1,15 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { withCommunity } from "@/lib/api";
 import { countPublicReportsByStatus, listPublicReports } from "@/lib/queries";
-import { submitPublicReport } from "@/lib/reports";
+import { submitPublicReport, withPhotoUrls } from "@/lib/reports";
 import { clientIp } from "@/lib/request";
-import { REPORT_CATEGORIES, parseReport } from "@/lib/validation";
+import { MAX_PHOTOS_PER_REPORT } from "@/lib/storage";
+import { REPORT_CATEGORIES, parsePhotoRefs, parseReport } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
 const PUBLIC_STATUSES = ["baru", "diproses", "selesai"];
-const MAX_BODY_BYTES = 10_000;
+const MAX_BODY_BYTES = 12_000;
 
 /** GET /api/v1/reports?status=&jenis=: laporan yang disetujui pengurus (tanpa data pelapor). */
 export const GET = withCommunity(async (community, req) => {
@@ -23,13 +24,14 @@ export const GET = withCommunity(async (community, req) => {
     countPublicReportsByStatus(community.id),
   ]);
   return NextResponse.json(
-    { data, counts },
+    { data: await withPhotoUrls(community.id, data), counts },
     { headers: { "Cache-Control": "public, max-age=0, s-maxage=15, stale-while-revalidate=30" } },
   );
 });
 
 /**
  * POST /api/v1/reports (JSON): kirim laporan tanpa login. Nama dan nomor HP opsional.
+ * Opsional `photos`: maks 3 pasangan {path, token} hasil POST /api/v1/report-photos.
  * Batas 5 laporan per jam per jaringan. Laporan baru tidak tampil publik sebelum disetujui pengurus.
  */
 export const POST = withCommunity(async (community, req: NextRequest) => {
@@ -53,7 +55,10 @@ export const POST = withCommunity(async (community, req: NextRequest) => {
   if (!parsed.ok) {
     return NextResponse.json({ error: parsed.errors[0], errors: parsed.errors }, { status: 400 });
   }
-  const result = await submitPublicReport(community.id, parsed.value, await clientIp());
+  const photos = parsePhotoRefs(body.photos, MAX_PHOTOS_PER_REPORT);
+  if (!photos) return NextResponse.json({ error: "Lampiran foto tidak valid." }, { status: 400 });
+  const result = await submitPublicReport(community.id, parsed.value, await clientIp(), photos);
+  if (result === "bad_photo") return NextResponse.json({ error: "Lampiran foto tidak valid. Unggah ulang fotonya." }, { status: 400 });
   if (result === "throttled") {
     return NextResponse.json({ error: "Terlalu banyak laporan dari jaringan Anda. Coba lagi dalam satu jam." }, { status: 429 });
   }

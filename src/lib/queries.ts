@@ -167,14 +167,33 @@ export async function createReport(
     reporter_phone: string | null;
   },
   ipHash: string | null,
+  photoPaths: string[] = [],
 ): Promise<string> {
   const sql = getDb();
-  const [row] = await sql<{ id: string }[]>`
-    insert into reports (community_id, category, title, description, location_text, reporter_name, reporter_phone, ip_hash)
-    values (${communityId}, ${v.category}, ${v.title}, ${v.description}, ${v.location_text},
-            ${v.reporter_name}, ${v.reporter_phone}, ${ipHash})
-    returning id`;
-  return row.id;
+  return sql.begin(async (tx) => {
+    const [row] = await tx<{ id: string }[]>`
+      insert into reports (community_id, category, title, description, location_text, reporter_name, reporter_phone, ip_hash)
+      values (${communityId}, ${v.category}, ${v.title}, ${v.description}, ${v.location_text},
+              ${v.reporter_name}, ${v.reporter_phone}, ${ipHash})
+      returning id`;
+    for (const path of photoPaths) {
+      await tx`insert into report_photos (community_id, report_id, storage_path) values (${communityId}, ${row.id}, ${path})`;
+    }
+    return row.id;
+  });
+}
+
+/** Path foto per laporan (urut unggah). Dipakai untuk membuat tautan bertanda tangan; bukan untuk dikirim ke klien. */
+export async function listReportPhotoPaths(communityId: string, reportIds: string[]): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>();
+  if (reportIds.length === 0) return out;
+  const sql = getDb();
+  const rows = await sql<{ report_id: string; storage_path: string }[]>`
+    select report_id, storage_path from report_photos
+    where community_id = ${communityId} and report_id in ${sql(reportIds)}
+    order by created_at, id`;
+  for (const r of rows) out.set(r.report_id, [...(out.get(r.report_id) ?? []), r.storage_path]);
+  return out;
 }
 
 export type PublicReport = {

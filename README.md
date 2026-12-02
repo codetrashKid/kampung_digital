@@ -126,7 +126,19 @@ Buka `/admin` (tautan "Masuk pengurus" ada di footer). Yang bisa dikelola: **usa
 - Laporan warga masuk lewat `/lapor` tanpa login. Nama dan nomor HP pelapor opsional dan hanya terlihat pengurus; ada kolom jebakan bot dan batas 5 laporan per jam per jaringan.
 - Laporan baru **tidak otomatis tampil publik**: pengurus menyetujuinya lewat tombol "Tampilkan ke publik" (mencegah spam dan tuduhan). Nama dan nomor pelapor tidak pernah ditampilkan.
 - Menu **Rilis aplikasi** (khusus `super_admin`) mengelola versi aplikasi mobile dan update wajib (lihat bagian di atas).
-- Belum ada: tanggapan pengurus, foto laporan, unggah foto, edit jam buka, pembatasan percobaan login per IP, dan login OTP untuk warga (tahap berikutnya).
+- **Foto laporan** (opsional, maks 3 per laporan): diunggah dari web (kamera/galeri) atau aplikasi mobile ke Supabase Storage bucket **privat**; hanya terlihat pengurus, dan publik bila laporan disetujui. Butuh penyiapan di bagian *Foto laporan* di bawah.
+- Belum ada: tanggapan pengurus, edit jam buka, pembatasan percobaan login per IP, dan login OTP untuk warga (tahap berikutnya).
+
+## Foto laporan
+
+Fitur ini mati sampai Supabase Storage disiapkan (aplikasi tetap jalan; form laporan menyembunyikan tombol foto).
+
+1. Supabase > **Storage** > *New bucket*: nama `report-photos`, **Public bucket: mati (privat)**, *File size limit* 4 MB, *Allowed MIME types* `image/jpeg, image/png, image/webp`.
+2. Supabase > **Project Settings > API**: salin *Project URL* dan kunci `service_role` (rahasia).
+3. Isi `SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` di `.env.local` dan di Vercel (Environment Variables), lalu jalankan `npm run db:migrate` (migrasi `0011`).
+4. Kunci `service_role` hanya dipakai server; **jangan** menaruhnya di aplikasi mobile, kode, atau chat.
+
+Alur: klien mengecilkan foto lalu mengunggahnya satu per satu ke `POST /api/v1/report-photos`, lalu mengirim laporan beserta `photos` (path + token) ke `POST /api/v1/reports`. Foto yang tidak pernah dilampirkan ke laporan tinggal di bucket; bersihkan manual dari dashboard Supabase bila perlu (pembersihan otomatis belum ada).
 
 ## Aplikasi mobile (Flutter)
 
@@ -168,6 +180,7 @@ iOS butuh kunci APNs dari akun Apple Developer yang dihubungkan di Firebase; bel
 | `DEFAULT_COMMUNITY_SLUG` | Slug lingkungan, mis. `contoh-kampung` |
 | `AUTH_SECRET` | Kunci acak minimal 32 karakter, **buat yang baru untuk produksi** (jangan pakai milik lokal) |
 | `FCM_SERVICE_ACCOUNT_JSON` | (Opsional) Kunci akun layanan Firebase untuk notifikasi push; lihat bagian Notifikasi push |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` | (Opsional) Foto lampiran laporan; lihat bagian Foto laporan. `SUPABASE_SERVICE_ROLE_KEY` rahasia, hanya di server |
 
 4. Klik Deploy. `vercel.json` sudah mengatur region fungsi ke Tokyo (`hnd1`) agar dekat dengan database Supabase di `ap-northeast-1`; ubah bila database Anda di region lain.
 5. Setelah dapat alamat `https://nama-proyek.vercel.app`, isi variabel repositori GitHub **`API_BASE_URL`** dengan alamat itu (tanpa `/api/v1`) agar build aplikasi mobile menunjuk ke sana. Cek dulu `https://nama-proyek.vercel.app/api/v1/health`.

@@ -174,6 +174,31 @@ class _ReportCard extends StatelessWidget {
             Text(report.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
             Text(report.description, style: const TextStyle(fontSize: 16)),
+            if (report.photos.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final url in report.photos)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.network(
+                        url,
+                        width: 96,
+                        height: 96,
+                        fit: BoxFit.cover,
+                        semanticLabel: 'Foto laporan: ${report.title}',
+                        errorBuilder: (_, __, ___) => const SizedBox(
+                          width: 96,
+                          height: 96,
+                          child: Icon(Icons.broken_image, color: Colors.black38),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
             const SizedBox(height: 8),
             Text(
               [

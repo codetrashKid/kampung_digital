@@ -5,6 +5,7 @@ import StatusPill from "@/components/admin/StatusPill";
 import { isDbConfigured } from "@/lib/db";
 import { formatDate } from "@/lib/format";
 import { countPublicReportsByStatus, getCurrentCommunity, listPublicReports } from "@/lib/queries";
+import { withPhotoUrls } from "@/lib/reports";
 import { REPORT_CATEGORIES, REPORT_STATUS_LABEL, reportCategoryLabel } from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +25,9 @@ export default async function PublicReportsPage({ searchParams }: Props) {
     const community = await getCurrentCommunity();
     if (!community) return <SetupNotice message="Lingkungan belum ditemukan." />;
     const [items, counts] = await Promise.all([
-      listPublicReports(community.id, { status: activeStatus, category: activeCategory }),
+      listPublicReports(community.id, { status: activeStatus, category: activeCategory }).then((rows) =>
+        withPhotoUrls(community.id, rows),
+      ),
       countPublicReportsByStatus(community.id),
     ]);
     const total = Object.values(counts).reduce((a, b) => a + b, 0);
@@ -74,6 +77,16 @@ export default async function PublicReportsPage({ searchParams }: Props) {
                 </div>
                 <h3>{r.title}</h3>
                 <p className="desc">{r.description}</p>
+                {r.photos.length > 0 && (
+                  <div className="report-photos">
+                    {r.photos.map((url) => (
+                      <a key={url} href={url} target="_blank" rel="noopener noreferrer">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={url} alt={`Foto laporan: ${r.title}`} loading="lazy" />
+                      </a>
+                    ))}
+                  </div>
+                )}
                 <div className="meta">
                   {r.location_text && <span>📍 {r.location_text}</span>}
                   <span>{formatDate(r.created_at)}</span>

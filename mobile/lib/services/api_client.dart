@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -156,6 +157,27 @@ class ApiClient {
     if (status != null && status.isNotEmpty) query['status'] = status;
     if (category != null && category.isNotEmpty) query['jenis'] = category;
     return _parse(await _getJson('/api/v1/reports', query: query), ReportsResult.fromJson);
+  }
+
+  /// Mengunggah satu foto laporan (JPEG/PNG/WebP, maks 4 MB; sebaiknya sudah dikecilkan). Tanpa login.
+  Future<PhotoRef> uploadReportPhoto(Uint8List bytes) async {
+    final uri = Uri.parse('$baseUrl/api/v1/report-photos');
+    final http.Response res;
+    try {
+      res = await _http
+          .post(uri, headers: {'content-type': 'image/jpeg'}, body: bytes)
+          .timeout(const Duration(seconds: 60));
+    } catch (e) {
+      throw ApiException(
+        'Tidak dapat terhubung ke server. Periksa koneksi internet.',
+        detail: _describe(e),
+      );
+    }
+    if (res.statusCode != 201) {
+      throw ApiException(_errorMessage(res), detail: '$baseUrl (kode ${res.statusCode})', statusCode: res.statusCode);
+    }
+    final data = (jsonDecode(res.body) as Map<String, dynamic>)['data'] as Map<String, dynamic>;
+    return PhotoRef(path: data['path'] as String, token: data['token'] as String);
   }
 
   /// Mengirim laporan warga (tanpa login). Melempar [ApiException] bila ditolak server.

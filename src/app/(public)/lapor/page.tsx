@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ActionForm from "@/components/admin/ActionForm";
 import { SelectField, TextArea, TextField } from "@/components/admin/Fields";
+import PhotoPicker from "@/components/PhotoPicker";
+import { isStorageConfigured } from "@/lib/storage";
 import { REPORT_CATEGORIES } from "@/lib/validation";
 import { submitReportAction } from "./actions";
 
+export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Lapor ke Pengurus" };
 
 type Props = { searchParams: Promise<{ terkirim?: string }> };
@@ -31,6 +34,7 @@ export default async function ReportPage({ searchParams }: Props) {
           <TextField name="title" label="Judul singkat" required maxLength={120} placeholder="Contoh: Lampu jalan mati di Gang Melati" />
           <TextArea name="description" label="Ceritakan masalahnya" required maxLength={2000} hint="Apa yang terjadi, sejak kapan, dan seberapa mengganggu." />
           <TextField name="location_text" label="Lokasi" maxLength={200} placeholder="Contoh: depan rumah No. 5, Gang Melati" />
+          {isStorageConfigured() && <PhotoPicker />}
           <div className="field-row">
             <TextField name="reporter_name" label="Nama (boleh dikosongkan)" maxLength={80} />
             <TextField name="reporter_phone" label="Nomor HP (boleh dikosongkan)" type="tel" placeholder="0812-3456-7890" />

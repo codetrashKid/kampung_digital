@@ -197,6 +197,23 @@ export type ReportInput = {
   reporter_phone: string | null;
 };
 
+/** Merapikan daftar lampiran foto dari klien: hanya {path, token} berupa teks, maksimal `max`, tanpa duplikat. */
+export function parsePhotoRefs(raw: unknown, max: number): { path: string; token: string }[] | null {
+  if (raw === undefined || raw === null) return [];
+  if (!Array.isArray(raw) || raw.length > max) return null;
+  const seen = new Set<string>();
+  const out: { path: string; token: string }[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") return null;
+    const { path, token } = item as Record<string, unknown>;
+    if (typeof path !== "string" || typeof token !== "string" || path.length > 200 || token.length > 200) return null;
+    if (seen.has(path)) return null;
+    seen.add(path);
+    out.push({ path, token });
+  }
+  return out;
+}
+
 export function parseReport(g: Getter): Result<ReportInput> {
   const category = text(g, "category");
   const title = text(g, "title");

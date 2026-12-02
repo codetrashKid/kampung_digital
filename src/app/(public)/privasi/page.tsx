@@ -15,7 +15,7 @@ export default function PrivacyPage() {
       <h2>Data yang kami kumpulkan</h2>
       <ul>
         <li><strong>Saat mendaftar:</strong> nama lengkap, nomor HP, sandi (disimpan dalam bentuk acak/hash, bukan teks asli), serta alamat (blok/jalan, nomor rumah, RT, RW).</li>
-        <li><strong>Saat melapor tanpa akun:</strong> uraian laporan; nama dan nomor HP bersifat opsional.</li>
+        <li><strong>Saat melapor tanpa akun:</strong> uraian laporan dan, bila Anda mau, foto (maksimal 3; lokasi GPS pada foto dibuang). Nama dan nomor HP bersifat opsional. Foto hanya terlihat pengurus, dan tampil publik hanya bila pengurus menyetujui laporan. Hindari memotret wajah atau plat nomor.</li>
         <li><strong>Teknis:</strong> catatan aktivitas pengurus di panel, dan penanda keamanan (hash, bukan IP asli) untuk membatasi percobaan masuk dan spam.</li>
       </ul>
       <p>Kami <strong>tidak</strong> meminta NIK, nomor KK, atau dokumen identitas.</p>

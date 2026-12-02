@@ -377,3 +377,9 @@ table.table { width: 100%; border-collapse: collapse; font-size: 0.96rem; }
 .chat-form textarea { flex: 1; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); font: inherit; font-size: 1.05rem; resize: none; background: #fff; }
 .chat-form textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-50); }
 .chat-readonly { text-align: center; }
+
+/* Foto lampiran laporan */
+.report-photos { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.report-photos img { width: 120px; height: 120px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line-strong); display: block; }
+.photo-picker .photo-item { position: relative; }
+.photo-picker .photo-item button { position: absolute; top: 4px; right: 4px; min-width: 32px; min-height: 32px; border-radius: 999px; border: 0; background: rgba(0,0,0,.65); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }

@@ -15,6 +15,13 @@ fi
 if ! grep -q 'android.permission.POST_NOTIFICATIONS' "$MANIFEST"; then
   sed -i.bak 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <application#' "$MANIFEST"
 fi
+# Foto lampiran laporan: iOS menolak membuka kamera/galeri tanpa keterangan tujuan di Info.plist.
+PLIST=ios/Runner/Info.plist
+if [ -f "$PLIST" ] && ! grep -q 'NSCameraUsageDescription' "$PLIST"; then
+  awk '{l[NR]=$0} END{for(i=NR;i>0;i--) if(l[i] ~ /<\/dict>/){k=i;break}
+    for(i=1;i<=NR;i++){ if(i==k){print "	<key>NSCameraUsageDescription</key>"; print "	<string>Untuk memotret masalah yang Anda laporkan ke pengurus.</string>"; print "	<key>NSPhotoLibraryUsageDescription</key>"; print "	<string>Untuk memilih foto lampiran laporan ke pengurus.</string>"} print l[i]}}' "$PLIST" > "$PLIST.new"
+  mv "$PLIST.new" "$PLIST"
+fi
 # Nama aplikasi yang tampil di layar utama.
 sed -i.bak 's#android:label="[^"]*"#android:label="Kampung Digital"#' "$MANIFEST"
 rm -f "$MANIFEST.bak"

@@ -71,6 +71,7 @@ class PublicReport {
     required this.status,
     required this.createdAt,
     this.locationText,
+    this.photos = const [],
   });
 
   final String id;
@@ -81,6 +82,9 @@ class PublicReport {
   final String status;
   final DateTime createdAt;
 
+  /// Tautan foto bertanda tangan (berlaku sekitar 1 jam), hanya untuk laporan yang disetujui pengurus.
+  final List<String> photos;
+
   factory PublicReport.fromJson(Map<String, dynamic> json) => PublicReport(
         id: json['id'] as String,
         category: json['category'] as String,
@@ -89,6 +93,7 @@ class PublicReport {
         locationText: json['location_text'] as String?,
         status: json['status'] as String,
         createdAt: DateTime.parse(json['created_at'] as String),
+        photos: [for (final p in (json['photos'] as List<dynamic>? ?? const [])) p as String],
       );
 }
 
@@ -189,7 +194,11 @@ class ReportDraft {
     this.locationText = '',
     this.reporterName = '',
     this.reporterPhone = '',
+    this.photos = const [],
   });
+
+  /// Foto yang sudah diunggah (hasil [ApiClient.uploadReportPhoto]), maksimal [maxReportPhotos].
+  final List<PhotoRef> photos;
 
   final String category;
   final String title;
@@ -198,12 +207,26 @@ class ReportDraft {
   final String reporterName;
   final String reporterPhone;
 
-  Map<String, String> toJson() => {
+  Map<String, Object> toJson() => {
         'category': category,
         'title': title.trim(),
         'description': description.trim(),
         'location_text': locationText.trim(),
         'reporter_name': reporterName.trim(),
         'reporter_phone': reporterPhone.trim(),
+        if (photos.isNotEmpty) 'photos': [for (final p in photos) p.toJson()],
       };
+}
+
+/// Maksimal foto per laporan (sama dengan server).
+const maxReportPhotos = 3;
+
+/// Rujukan foto yang sudah diunggah: `path` dan `token` dari server, dikirim kembali saat mengirim laporan.
+class PhotoRef {
+  const PhotoRef({required this.path, required this.token});
+
+  final String path;
+  final String token;
+
+  Map<String, String> toJson() => {'path': path, 'token': token};
 }

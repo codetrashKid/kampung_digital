@@ -25,7 +25,10 @@ vi.mock("@/lib/queries", () => ({
   getBusiness: (...a: unknown[]) => q.getBusiness(...a),
   countPublicReportsByStatus: (...a: unknown[]) => q.countPublicReportsByStatus(...a),
 }));
-vi.mock("@/lib/reports", () => ({ submitPublicReport: (...a: unknown[]) => submitPublicReport(...a) }));
+vi.mock("@/lib/reports", () => ({
+  submitPublicReport: (...a: unknown[]) => submitPublicReport(...a),
+  withPhotoUrls: async (_c: string, rows: object[]) => rows.map((r) => ({ ...r, photos: [] })),
+}));
 vi.mock("@/lib/request", () => ({ clientIp: async () => "203.0.113.5" }));
 
 import { GET as getHome } from "@/app/api/v1/home/route";
@@ -165,6 +168,20 @@ describe("POST /api/v1/reports", () => {
   it("429 saat jaringan dibatasi", async () => {
     submitPublicReport.mockResolvedValue("throttled");
     expect((await post(valid)).status).toBe(429);
+  });
+  it("meneruskan lampiran foto, menolak yang bentuknya salah atau terlalu banyak", async () => {
+    submitPublicReport.mockResolvedValue("ok");
+    const ph = (n: number) => ({ path: `reports/c1/${n}.jpg`, token: "t" });
+    expect((await post({ ...valid, photos: [ph(1), ph(2)] })).status).toBe(201);
+    expect(submitPublicReport.mock.calls[0][3]).toEqual([ph(1), ph(2)]);
+    expect((await post({ ...valid, photos: [ph(1), ph(2), ph(3), ph(4)] })).status).toBe(400);
+    expect((await post({ ...valid, photos: "x" })).status).toBe(400);
+    expect((await post({ ...valid, photos: [ph(1), ph(1)] })).status).toBe(400);
+    expect((await post({ ...valid, photos: [{ path: 1, token: "t" }] })).status).toBe(400);
+  });
+  it("400 bila foto tidak sah menurut server", async () => {
+    submitPublicReport.mockResolvedValue("bad_photo");
+    expect((await post({ ...valid, photos: [{ path: "reports/lain/x.jpg", token: "t" }] })).status).toBe(400);
   });
   it("kolom jebakan bot: pura-pura berhasil tanpa menyimpan", async () => {
     const res = await post({ ...valid, website: "http://spam.example" });

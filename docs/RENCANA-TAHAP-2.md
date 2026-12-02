@@ -112,7 +112,8 @@ Fitur:
 - [x] Anti-spam: batas 10 pesan per menit, panjang maks 2000, bersihkan karakter kontrol (sudah ada sejak fondasi chat).
 - [x] Kebijakan retensi (30 Nov 2026): `npm run chat:purge` (dry-run default; pesan aktif 365 hari, pesan terhapus 30 hari, laporan belum ditinjau ditahan) dan penegasan di `/privasi` bahwa pengurus tidak membaca grup privat. Dijalankan manual; belum ada penjadwalan otomatis.
 - [ ] Tes unit dan uji end-to-end.
-- [ ] Ditunda: lampiran foto (butuh object storage), pesan suara, panggilan.
+- [x] Foto lampiran **laporan warga** (2 Des 2026): web dan mobile, Supabase Storage privat, lihat README bagian Foto laporan. Belum dicoba dengan Storage sungguhan; migrasi 0011 belum diterapkan; bucket dan env belum dibuat.
+- [ ] Ditunda: lampiran foto di chat, pesan suara, panggilan.
 
 ## Fase D: Aplikasi mobile
 - [x] Bagian publik (27 Nov 2026): Beranda, Usaha (kategori, jam buka), Laporan warga, form Lapor, update wajib. Diuji dengan `flutter analyze` dan `flutter test` (39 tes).
