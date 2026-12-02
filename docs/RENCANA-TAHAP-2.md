@@ -122,7 +122,7 @@ Fitur:
 - [x] Daftar percakapan dan layar chat (30 Nov 2026): tab Chat, polling, kirim/hapus/laporkan, buat dan gabung grup. Belum ada layar info grup (anggota, keluarkan anggota, keluar grup, kode baru) di mobile; itu masih lewat web. Diuji dengan server palsu; belum di perangkat/emulator.
 - [x] Direktori warga dan info grup di mobile (1 Des 2026): `GET /api/v1/directory`, tombol Direktori di tab Chat, layar info grup (anggota, kode baru, keluarkan, keluar). Diuji dengan server palsu; belum di perangkat/emulator.
 - [x] Profil (ubah data diri dan sandi) di mobile (1 Des 2026): `/api/v1/account`. Hapus akun masih lewat web. Ikon + splash ditambahkan (belum dilihat di perangkat). **Menu pengurus di mobile: belum, diputuskan ditunda (1 Des 2026)**; pengurus memakai panel web `/admin`.
-- [x] Notifikasi push (1 Des 2026, izin Firebase diberikan pemilik): pengumuman ke semua warga, grup, dan saluran Pengumuman RT. Kode, tes, dan dokumentasi selesai; **belum dicoba dengan proyek Firebase sungguhan dan perangkat**, migrasi 0010 belum diterapkan, iOS menunggu kunci APNs. Langkah penyiapan: README, bagian Notifikasi push.
+- [x] Notifikasi push (1 Des 2026, izin Firebase diberikan pemilik): pengumuman ke semua warga, grup, dan saluran Pengumuman RT. Kode, tes, dan dokumentasi selesai; **belum dicoba dengan proyek Firebase sungguhan dan perangkat**, migrasi 0010 belum diterapkan, iOS menunggu kunci APNs. Ketuk notifikasi membuka ruang chat atau Beranda (2 Des 2026; belum dicoba di perangkat). Langkah penyiapan: README, bagian Notifikasi push.
 - [ ] API versi `/api/v1` tetap kompatibel; fitur baru memakai endpoint baru. Rilis lewat sistem update wajib yang sudah ada.
 
 ## Fase E: Keamanan dan kepatuhan (sebelum dibuka ke warga sungguhan)

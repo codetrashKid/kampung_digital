@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../services/api_client.dart';
 import '../services/auth_controller.dart';
+import '../services/push_service.dart';
 import 'account_screen.dart';
 import 'business_list_screen.dart';
 import 'chat_list_screen.dart';
+import 'chat_room_screen.dart';
 import 'home_screen.dart';
 import 'login_screen.dart';
 import 'report_form_screen.dart';
@@ -12,10 +16,13 @@ import 'reports_screen.dart';
 
 /// Kerangka utama aplikasi: navigasi bawah (Beranda, Usaha, Laporan, Chat, Akun). Form lapor dibuka dari Beranda/Laporan.
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, required this.api, required this.auth});
+  const AppShell({super.key, required this.api, required this.auth, this.push = const NoPushService()});
 
   final ApiClient api;
   final AuthController auth;
+
+  /// Sumber ketukan notifikasi; tiap ketukan membuka layar yang dimaksud.
+  final PushService push;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -25,9 +32,77 @@ class _AppShellState extends State<AppShell> {
   static const tabHome = 0;
   static const tabBusinesses = 1;
   static const tabReports = 2;
+  static const tabChat = 3;
   static const tabAccount = 4;
 
   int _index = tabHome;
+
+  /// Diganti saat notifikasi pengumuman diketuk agar Beranda memuat ulang dan pengumuman baru langsung tampil.
+  int _homeVersion = 0;
+  StreamSubscription<PushTarget>? _pushTaps;
+
+  @override
+  void initState() {
+    super.initState();
+    _pushTaps = widget.push.onOpened.listen(_openTarget);
+    // Aplikasi dibuka dari keadaan tertutup lewat ketukan notifikasi.
+    widget.push.initialTarget().then((t) {
+      if (t != null && mounted) _openTarget(t);
+    });
+  }
+
+  @override
+  void dispose() {
+    _pushTaps?.cancel();
+    super.dispose();
+  }
+
+  /// Menunggu pemulihan sesi (token tersimpan) selesai agar warga yang sudah masuk tidak dikira belum masuk.
+  Future<void> _whenAuthReady() async {
+    if (!widget.auth.restoring) return;
+    final done = Completer<void>();
+    void listener() {
+      if (!widget.auth.restoring && !done.isCompleted) done.complete();
+    }
+
+    widget.auth.addListener(listener);
+    try {
+      await done.future.timeout(const Duration(seconds: 15), onTimeout: () {});
+    } finally {
+      widget.auth.removeListener(listener);
+    }
+  }
+
+  /// Membuka layar tujuan notifikasi: pengumuman -> Beranda; chat -> ruang obrolan (atau tab Akun bila belum masuk).
+  Future<void> _openTarget(PushTarget target) async {
+    if (!mounted) return;
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    if (target.type == PushTargetType.announcement) {
+      setState(() {
+        _homeVersion++;
+        _index = tabHome;
+      });
+      return;
+    }
+    await _whenAuthReady();
+    if (!mounted) return;
+    if (!widget.auth.isLoggedIn) {
+      _go(tabAccount);
+      return;
+    }
+    _go(tabChat);
+    try {
+      final channels = await widget.api.listChannels();
+      if (!mounted) return;
+      final channel = channels.where((c) => c.id == target.id).firstOrNull;
+      if (channel == null) return; // kanal sudah tidak ada atau bukan milik warga ini: cukup tampilkan daftar chat
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => ChatRoomScreen(api: widget.api, auth: widget.auth, channel: channel)),
+      );
+    } on ApiException {
+      // Gagal memuat: warga tetap di tab Chat dan bisa membuka percakapan sendiri.
+    }
+  }
 
   void _go(int index) => setState(() => _index = index);
 
@@ -88,6 +163,7 @@ class _AppShellState extends State<AppShell> {
         index: _index,
         children: [
           HomeScreen(
+            key: ValueKey(_homeVersion),
             api: widget.api,
             onOpenBusinesses: () => _go(tabBusinesses),
             onOpenReports: () => _go(tabReports),

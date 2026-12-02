@@ -64,7 +64,7 @@ class _KampungDigitalAppState extends State<KampungDigitalApp> {
         api: widget.api,
         currentBuild: widget.currentBuild,
         platform: widget.platform,
-        child: AppShell(api: widget.api, auth: _auth),
+        child: AppShell(api: widget.api, auth: _auth, push: widget.push),
       ),
     );
   }

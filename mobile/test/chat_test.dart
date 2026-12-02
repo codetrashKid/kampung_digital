@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +7,8 @@ import 'package:http/testing.dart';
 import 'package:kampung_digital/main.dart';
 import 'package:kampung_digital/models/chat.dart';
 import 'package:kampung_digital/services/api_client.dart';
+import 'package:kampung_digital/screens/login_screen.dart';
+import 'package:kampung_digital/services/push_service.dart';
 import 'package:kampung_digital/services/token_store.dart';
 import 'package:kampung_digital/utils/format.dart';
 import 'package:material_ui/material_ui.dart';
@@ -158,6 +161,39 @@ Future<void> _openChatTab(WidgetTester tester, _ChatServer server, {String? toke
   ));
   await tester.pumpAndSettle();
   await tester.tap(_tab('Chat'));
+  await tester.pumpAndSettle();
+}
+
+/// Layanan push palsu: tes memicu ketukan notifikasi lewat [tap] atau mengisi [initial] (buka dari keadaan tertutup).
+class _TapPush implements PushService {
+  _TapPush({this.initial});
+  PushTarget? initial;
+  final _taps = StreamController<PushTarget>.broadcast();
+
+  void tap(PushTarget t) => _taps.add(t);
+
+  @override
+  Future<String?> obtainToken() async => null;
+
+  @override
+  Stream<String> get onTokenRefresh => const Stream.empty();
+
+  @override
+  Stream<PushTarget> get onOpened => _taps.stream;
+
+  @override
+  Future<PushTarget?> initialTarget() async => initial;
+}
+
+Future<void> _pumpWithPush(WidgetTester tester, _ChatServer server, _TapPush push, {String? token = 'payload.sig'}) async {
+  tester.view.physicalSize = const Size(800, 3200);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(KampungDigitalApp(
+    api: ApiClient(baseUrl: 'http://test', httpClient: MockClient(server.handle)),
+    tokenStore: MemoryTokenStore(token),
+    push: push,
+  ));
   await tester.pumpAndSettle();
 }
 
@@ -425,5 +461,97 @@ void main() {
     expect(server.where('/api/v1/chat/channels/ch3/leave', method: 'POST'), hasLength(1));
     expect(find.text('Chat Warga'), findsOneWidget); // kembali ke daftar
     await _teardown(tester);
+  });
+  group('ketuk notifikasi', () {
+    test('PushTarget.fromData: membaca data dari server, menolak yang tidak lengkap atau tidak dikenal', () {
+      final chat = PushTarget.fromData({'type': 'chat', 'channel_id': 'ch3'});
+      expect(chat?.type, PushTargetType.chat);
+      expect(chat?.id, 'ch3');
+      final ann = PushTarget.fromData({'type': 'announcement', 'id': 'a1'});
+      expect(ann?.type, PushTargetType.announcement);
+      expect(ann?.id, 'a1');
+      expect(PushTarget.fromData({'type': 'chat'}), isNull);
+      expect(PushTarget.fromData({'type': 'chat', 'channel_id': ''}), isNull);
+      expect(PushTarget.fromData({'type': 'announcement', 'id': 5}), isNull);
+      expect(PushTarget.fromData({'type': 'lain', 'id': 'x'}), isNull);
+      expect(PushTarget.fromData({}), isNull);
+    });
+
+    testWidgets('notifikasi chat diketuk (aplikasi di latar): langsung membuka ruang obrolan grup itu', (tester) async {
+      final push = _TapPush();
+      await _pumpWithPush(tester, _ChatServer(), push);
+      expect(find.text('Ronda Malam'), findsNothing); // masih di Beranda
+      push.tap(const PushTarget.chat('ch3'));
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: find.byType(AppBar), matching: find.text('Ronda Malam')), findsOneWidget);
+      await _teardown(tester);
+    });
+
+    testWidgets('aplikasi dibuka dari keadaan tertutup lewat notifikasi chat: ruang obrolan terbuka', (tester) async {
+      final push = _TapPush(initial: const PushTarget.chat('ch3'));
+      await _pumpWithPush(tester, _ChatServer(), push);
+      expect(find.descendant(of: find.byType(AppBar), matching: find.text('Ronda Malam')), findsOneWidget);
+      await _teardown(tester);
+    });
+
+    testWidgets('ketukan saat ruang obrolan lain terbuka: berpindah ke ruang yang dimaksud', (tester) async {
+      final push = _TapPush();
+      final server = _ChatServer();
+      await _pumpWithPush(tester, server, push);
+      push.tap(const PushTarget.chat('ch1'));
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: find.byType(AppBar), matching: find.text('Obrolan Warga')), findsOneWidget);
+      push.tap(const PushTarget.chat('ch3'));
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: find.byType(AppBar), matching: find.text('Ronda Malam')), findsOneWidget);
+      expect(find.descendant(of: find.byType(AppBar), matching: find.text('Obrolan Warga')), findsNothing);
+      await _teardown(tester);
+    });
+
+    testWidgets('belum masuk: notifikasi chat membawa ke tab Akun (layar masuk), tanpa memanggil API chat', (tester) async {
+      final push = _TapPush();
+      final server = _ChatServer();
+      await _pumpWithPush(tester, server, push, token: null);
+      push.tap(const PushTarget.chat('ch3'));
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginScreen), findsOneWidget);
+      expect(server.where('/api/v1/chat/channels'), isEmpty);
+      await _teardown(tester);
+    });
+
+    testWidgets('kanal tidak ditemukan: tetap di daftar chat tanpa galat', (tester) async {
+      final push = _TapPush();
+      await _pumpWithPush(tester, _ChatServer(), push);
+      push.tap(const PushTarget.chat('tidak-ada'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chat Warga'), findsOneWidget);
+      await _teardown(tester);
+    });
+
+    testWidgets('gagal memuat daftar kanal: tetap di tab Chat tanpa galat', (tester) async {
+      final push = _TapPush();
+      final server = _ChatServer();
+      await _pumpWithPush(tester, server, push);
+      server.channelsStatus = 500;
+      push.tap(const PushTarget.chat('ch3'));
+      await tester.pumpAndSettle();
+      expect(find.text('Chat Warga'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await _teardown(tester);
+    });
+
+    testWidgets('notifikasi pengumuman diketuk: kembali ke Beranda dan memuat ulang', (tester) async {
+      final push = _TapPush();
+      final server = _ChatServer();
+      await _pumpWithPush(tester, server, push);
+      await tester.tap(_tab('Chat'));
+      await tester.pumpAndSettle();
+      final before = server.where('/api/v1/home').length;
+      push.tap(const PushTarget.announcement('a1'));
+      await tester.pumpAndSettle();
+      expect(server.where('/api/v1/home').length, before + 1);
+      expect(find.text('Chat Warga'), findsNothing);
+      await _teardown(tester);
+    });
   });
 }

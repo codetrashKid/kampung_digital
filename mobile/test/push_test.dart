@@ -29,6 +29,12 @@ class _FakePush implements PushService {
 
   @override
   Stream<String> get onTokenRefresh => refresh.stream;
+
+  @override
+  Stream<PushTarget> get onOpened => const Stream.empty();
+
+  @override
+  Future<PushTarget?> initialTarget() async => null;
 }
 
 class _Server {
