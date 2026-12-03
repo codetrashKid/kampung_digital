@@ -16,7 +16,7 @@ Portal web (dan nanti aplikasi mobile) yang menghubungkan warga dengan usaha dan
 - **Laporan warga**: warga melapor di `/lapor` tanpa login, pengurus menindaklanjuti di panel, dan laporan yang disetujui tampil di `/laporan`
 - **Akun warga dengan kode undangan**, data warga, dan pembatasan percobaan login
 - **Data privat warga** (opsional): NIK dan nomor KK di `/akun/data-privat`, terenkripsi, hanya ditampilkan kepada pemiliknya (perlu `PRIVATE_DATA_KEY` dan migrasi 0012; lihat bagian *Data privat warga*)
-- **Nomor darurat dan penting** (`/darurat`, migrasi 0014): tombol telepon dan WhatsApp besar, dikelola pengurus di `/admin/darurat`; API `GET /api/v1/emergency-contacts`. Jalankan `npm run db:migrate`. Belum ada layarnya di aplikasi mobile
+- **Nomor darurat dan penting** (`/darurat`, migrasi 0014): tombol telepon dan WhatsApp besar, dikelola pengurus di `/admin/darurat`; API `GET /api/v1/emergency-contacts`. Jalankan `npm run db:migrate`. Di aplikasi mobile dibuka dari spanduk merah di Beranda, dan salinannya disimpan di HP agar tetap bisa dibuka tanpa internet
 - **CCTV untuk pengurus** (`/admin/cctv`, migrasi 0013): daftar kamera, pilihan rekam, dan masa simpan; lihat bagian *CCTV*
 - **Sistem rilis aplikasi**: pengecekan versi, update wajib/opsional, dikelola dari panel admin
 - Tema visual Jakarta (siluet kota senja dengan Monas)

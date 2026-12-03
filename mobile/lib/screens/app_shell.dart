@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../services/api_client.dart';
 import '../services/auth_controller.dart';
+import '../services/emergency_repository.dart';
 import '../services/push_service.dart';
 import 'account_screen.dart';
 import 'business_list_screen.dart';
 import 'chat_list_screen.dart';
 import 'chat_room_screen.dart';
+import 'emergency_screen.dart';
 import 'home_screen.dart';
 import 'login_screen.dart';
 import 'report_form_screen.dart';
@@ -16,10 +18,13 @@ import 'reports_screen.dart';
 
 /// Kerangka utama aplikasi: navigasi bawah (Beranda, Usaha, Laporan, Chat, Akun). Form lapor dibuka dari Beranda/Laporan.
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, required this.api, required this.auth, this.push = const NoPushService()});
+  const AppShell({super.key, required this.api, required this.auth, required this.contacts, this.push = const NoPushService()});
 
   final ApiClient api;
   final AuthController auth;
+
+  /// Salinan nomor darurat di perangkat.
+  final ContactStore contacts;
 
   /// Sumber ketukan notifikasi; tiap ketukan membuka layar yang dimaksud.
   final PushService push;
@@ -40,10 +45,13 @@ class _AppShellState extends State<AppShell> {
   /// Diganti saat notifikasi pengumuman diketuk agar Beranda memuat ulang dan pengumuman baru langsung tampil.
   int _homeVersion = 0;
   StreamSubscription<PushTarget>? _pushTaps;
+  late final EmergencyRepository _emergency = EmergencyRepository(api: widget.api, store: widget.contacts);
 
   @override
   void initState() {
     super.initState();
+    // Disalin sejak aplikasi dibuka, agar sudah tersedia saat internet mati.
+    unawaited(_emergency.prefetch());
     _pushTaps = widget.push.onOpened.listen(_openTarget);
     // Aplikasi dibuka dari keadaan tertutup lewat ketukan notifikasi.
     widget.push.initialTarget().then((t) {
@@ -111,6 +119,10 @@ class _AppShellState extends State<AppShell> {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ReportFormScreen(api: widget.api)));
   }
 
+  void _openEmergency() {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EmergencyScreen(repository: _emergency)));
+  }
+
   /// Tab Chat: hanya untuk warga yang masuk; yang belum masuk diarahkan ke tab Akun.
   Widget _chatTab() {
     return ListenableBuilder(
@@ -168,6 +180,7 @@ class _AppShellState extends State<AppShell> {
             onOpenBusinesses: () => _go(tabBusinesses),
             onOpenReports: () => _go(tabReports),
             onCreateReport: _openReportForm,
+            onOpenEmergency: _openEmergency,
           ),
           BusinessListScreen(api: widget.api),
           ReportsScreen(api: widget.api, onCreateReport: _openReportForm),

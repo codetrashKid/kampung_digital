@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../models/business.dart';
 import '../models/chat.dart';
+import '../models/emergency.dart';
 import '../models/home.dart';
 import '../models/session.dart';
 import '../models/update_status.dart';
@@ -76,6 +77,16 @@ class ApiClient {
       return data
           .map((e) => Business.fromJson(e as Map<String, dynamic>))
           .toList();
+    } catch (_) {
+      throw const ApiException('Respons server tidak dapat dibaca.');
+    }
+  }
+
+  /// Nomor darurat dan penting yang aktif.
+  Future<List<EmergencyContact>> listEmergencyContacts() async {
+    final body = await _getJson('/api/v1/emergency-contacts');
+    try {
+      return (body['contacts'] as List<dynamic>).map((e) => EmergencyContact.fromJson(e as Map<String, dynamic>)).toList();
     } catch (_) {
       throw const ApiException('Respons server tidak dapat dibaca.');
     }

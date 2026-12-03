@@ -7,6 +7,7 @@ import '../utils/format.dart';
 import '../widgets/common.dart';
 import 'business_detail_screen.dart';
 import 'business_list_screen.dart';
+import 'emergency_screen.dart';
 
 /// Beranda: sama dengan beranda web (profil lingkungan, kategori, pengumuman, agenda, laporan, usaha).
 class HomeScreen extends StatefulWidget {
@@ -16,9 +17,11 @@ class HomeScreen extends StatefulWidget {
     required this.onOpenBusinesses,
     required this.onOpenReports,
     required this.onCreateReport,
+    required this.onOpenEmergency,
   });
 
   final ApiClient api;
+  final VoidCallback onOpenEmergency;
   final VoidCallback onOpenBusinesses;
   final VoidCallback onOpenReports;
   final VoidCallback onCreateReport;
@@ -68,11 +71,21 @@ class _HomeScreenState extends State<HomeScreen> {
       body: FutureBuilder<HomeData>(
         future: _future,
         builder: (context, snapshot) {
+          // Nomor darurat harus tetap bisa dibuka saat Beranda masih memuat atau gagal (tanpa internet).
+          Widget withEmergency(Widget child) => SafeArea(
+                child: Column(
+                  children: [
+                    const SizedBox(height: 12),
+                    EmergencyBanner(onTap: widget.onOpenEmergency),
+                    Expanded(child: child),
+                  ],
+                ),
+              );
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Center(child: CircularProgressIndicator());
+            return withEmergency(const Center(child: CircularProgressIndicator()));
           }
           if (snapshot.hasError) {
-            return SafeArea(child: ErrorState(error: snapshot.error, onRetry: _reload));
+            return withEmergency(ErrorState(error: snapshot.error, onRetry: _reload));
           }
           final data = snapshot.data!;
           return RefreshIndicator(
@@ -86,6 +99,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   onCreateReport: widget.onCreateReport,
                   onOpenReports: widget.onOpenReports,
                 ),
+                // Tombol cepat digeser naik 48 poin, jadi spanduk ikut digeser agar jaraknya wajar.
+                Transform.translate(offset: const Offset(0, -32), child: EmergencyBanner(onTap: widget.onOpenEmergency)),
                 if (data.categories.isNotEmpty) ...[
                   const SectionHeader('Cari berdasarkan kategori'),
                   SizedBox(
