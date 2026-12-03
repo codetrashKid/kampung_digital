@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mediamtxSnippet, parseCamera, retentionLabel, viewUrlError } from "@/lib/cctv";
+import { canEmbed, mediamtxSnippet, parseCamera, retentionLabel, viewUrlError } from "@/lib/cctv";
 
 const form = (v: Record<string, string>) => ({ get: (n: string) => v[n] ?? null });
 const valid = { name: "Gerbang", stream_key: "gerbang", retention_days: "7" };
@@ -16,6 +16,15 @@ describe("viewUrlError", () => {
   it("menolak rtsp, javascript, sandi di alamat, dan teks bebas", () => {
     for (const url of ["rtsp://192.168.1.5/a", "javascript:alert(1)", "https://admin:rahasia@contoh.id/a", "bukan alamat"]) {
       expect(viewUrlError(url)).not.toBeNull();
+    }
+  });
+});
+
+describe("canEmbed", () => {
+  it("hanya menanam alamat https yang sah", () => {
+    expect(canEmbed("https://pc.contoh.ts.net/rumah")).toBe(true);
+    for (const url of ["http://100.100.1.2:8888/rumah", "javascript:alert(1)", "https://admin:rahasia@contoh.id/a", "bukan alamat"]) {
+      expect(canEmbed(url)).toBe(false);
     }
   });
 });

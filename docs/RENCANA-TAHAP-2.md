@@ -14,14 +14,17 @@ Status per 2 Desember 2026 (lihat "Catatan serah terima" tepat di bawah).
 - [x] Halaman CCTV pengurus, `/admin/cctv` (daftar kamera, rekam ya/tidak, hapus otomatis N hari, contoh konfigurasi MediaMTX).
 - [x] `PRIVATE_DATA_KEY` dibuat di `.env.local` (2 Des 2026).
 - [x] `PRIVATE_DATA_KEY` diisi di Vercel (dikonfirmasi pemilik, 2 Des 2026).
-- [ ] **Cadangkan kuncinya** (README, bagian Data privat warga).
+- [x] Kunci dicadangkan (dikonfirmasi pemilik, 2 Des 2026).
+- [x] Foto laporan: bucket dan env Supabase disiapkan dan diuji (dikonfirmasi pemilik, 2 Des 2026).
+- [x] Cadangan database, ulasan keamanan menyeluruh, dan tinjauan `/privasi`: selesai (dikonfirmasi pemilik, 2 Des 2026).
 - [x] `npm run db:migrate` di database pengembangan (0012, 0013; 2 Des 2026).
 - [ ] `npm run db:migrate` di database produksi (bila terpisah) **sebelum deploy** (hapus akun dan atur ulang sandi memakai tabel baru).
 - [x] Kedua fitur dicoba di browser (dikonfirmasi pemilik, 2 Des 2026), lalu di-commit.
-- [ ] Tes RTSP kamera EZVIZ rumah di VLC (aktifkan RTSP di aplikasi EZVIZ; kode verifikasi jangan ditulis di repo atau chat). Tipe kamera: EZVIZ C6N, `CS-C6N`, versi `B0-1G2WF`.
+- [x] (Berhasil, codec H264, dikonfirmasi pemilik 2 Des 2026) Tes RTSP kamera EZVIZ rumah di VLC (aktifkan RTSP di aplikasi EZVIZ; kode verifikasi jangan ditulis di repo atau chat). Tipe kamera: EZVIZ C6N, `CS-C6N`, versi `B0-1G2WF`.
 - [ ] Pasang MediaMTX di komputer rumah dan uji siaran, rekaman, serta hapus otomatis.
 - [ ] Sinkron otomatis pengaturan web ke MediaMTX (belum dibuat; sekarang disalin manual).
-- [ ] Putuskan akses dari luar rumah: Tailscale, Cloudflare Tunnel, atau WiFi rumah saja (layanan pihak ketiga butuh persetujuan; batas paket gratis belum dicek). Lindungi alamat siaran sebelum dibuka ke internet.
+- [x] Akses dari luar rumah: **Tailscale** (dipilih pemilik, 3 Des 2026). Langkahnya di [PANDUAN-CCTV-TAILSCALE.md](PANDUAN-CCTV-TAILSCALE.md).
+- [ ] Di PC rumah: pasang MediaMTX dan Tailscale, atur firewall, uji dari laptop kantor (ikuti panduan).
 - [ ] Putuskan komputer yang menyala 24 jam dan kapasitas disk (1 Mbps, 7 hari: sekitar 76 GB per kamera).
 - [ ] Belum ada di mobile: data privat dan CCTV.
 - [x] Tujuan pengumpulan NIK/KK (dijawab pemilik, 2 Des 2026): pencatatan saja. Perlu ditinjau lagi untuk UU PDP.

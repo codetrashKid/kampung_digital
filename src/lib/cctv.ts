@@ -39,6 +39,11 @@ export function viewUrlError(raw: string): string | null {
   return null;
 }
 
+/** Hanya alamat https yang bisa ditanam: browser memblokir isi http di halaman https. */
+export function canEmbed(viewUrl: string): boolean {
+  return viewUrlError(viewUrl) === null && new URL(viewUrl).protocol === "https:";
+}
+
 export function parseCamera(g: Getter): Result<CameraInput> {
   const name = text(g, "name");
   const location = text(g, "location_text");

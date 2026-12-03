@@ -163,7 +163,9 @@ Situs hanya menyimpan daftar dan pengaturan kamera. Video disiarkan dan direkam 
 4. Buka **Ubah**, salin konfigurasi ke bagian `paths:` pada `mediamtx.yml`, ganti kode verifikasi dan IP kamera di perangkat. Ulangi bila pengaturan diubah.
 5. Isi **Alamat tonton** (mis. `http://localhost:8888/gerbang`). `http://` hanya diterima untuk jaringan lokal.
 
-Batas saat ini: pengaturan belum disinkronkan otomatis ke perangkat, dan menonton dari luar jaringan belum disiapkan. Pembatasan "khusus pengurus" berlaku pada halaman situs; alamat siarannya sendiri harus diamankan di perangkat, jadi **jangan membukanya ke internet tanpa perlindungan login**.
+**Menonton dari luar rumah (Tailscale):** pasang Tailscale di komputer perekam dan di perangkat penonton dengan akun yang sama, lalu isi alamat tonton dengan IP Tailscale komputer perekam, mis. `http://100.x.y.z:8888/gerbang` (harus angka IP bila memakai `http://`). Wajibkan sandi baca lewat `authInternalUsers` di `mediamtx.yml`, izinkan port 8888 hanya dari `100.64.0.0/10`, dan jangan memakai port forwarding atau Tailscale Funnel. Agar video tampil di dalam situs, buat alamat `https` dengan `tailscale serve --bg 8888` lalu isi alamat tonton `https://nama-pc.nama-tailnet.ts.net/gerbang`; alamat `http://` hanya dibuka sebagai halaman terpisah. Paket gratis Tailscale hanya untuk pemakaian non-komersial. Langkah lengkap: [docs/PANDUAN-CCTV-TAILSCALE.md](docs/PANDUAN-CCTV-TAILSCALE.md).
+
+Batas saat ini: pengaturan belum disinkronkan otomatis ke perangkat. Pembatasan "khusus pengurus" berlaku pada halaman situs; alamat siarannya sendiri harus diamankan di perangkat, jadi **jangan membukanya ke internet tanpa perlindungan login**.
 
 ## Aplikasi mobile (Flutter)
 
