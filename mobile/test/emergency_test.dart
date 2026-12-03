@@ -79,6 +79,43 @@ void main() {
     expect(store.value, isNot(contains('Pos satpam')));
   });
 
+  testWidgets('layar wajib update: nomor darurat bisa dibuka, aplikasi tetap terkunci', (tester) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final store = MemoryContactStore();
+    final api = ApiClient(
+      baseUrl: 'http://test',
+      httpClient: MockClient((req) async {
+        final Object? body = switch (req.url.path) {
+          '/api/v1/app-version' => {
+              'update_available': true,
+              'update_required': true,
+              'latest': {'version': '0.2.0', 'build': 5, 'url': 'https://contoh.com/app.apk', 'notes': null, 'published_at': '2026-11-27T00:00:00.000Z'},
+            },
+          '/api/v1/emergency-contacts' => {'contacts': _contacts},
+          _ => null,
+        };
+        return body == null ? http.Response('tidak ada', 404) : http.Response.bytes(utf8.encode(jsonEncode(body)), 200);
+      }),
+    );
+    await tester.pumpWidget(
+        KampungDigitalApp(api: api, tokenStore: MemoryTokenStore(), contactStore: store, currentBuild: 3, platform: 'android'));
+    await tester.pumpAndSettle();
+    expect(find.text('Perbarui sekarang'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+    expect(store.value, contains('Pos satpam')); // disalin walau layar utama tidak dibangun
+
+    await tester.tap(find.text('Nomor darurat dan penting'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pos satpam'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Perbarui sekarang'), findsOneWidget);
+    expect(find.byType(NavigationBar), findsNothing);
+  });
+
   testWidgets('bisa dibuka dari Beranda meskipun Beranda gagal dimuat', (tester) async {
     final store = MemoryContactStore();
     await EmergencyRepository(api: _api(online: true), store: store).refresh();

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/update_status.dart';
+import 'emergency_screen.dart';
 
 /// Layar penuh yang menghalangi pemakaian aplikasi sampai pengguna memperbarui.
 class UpdateRequiredScreen extends StatelessWidget {
@@ -8,10 +9,14 @@ class UpdateRequiredScreen extends StatelessWidget {
     super.key,
     required this.status,
     required this.onUpdate,
+    this.onOpenEmergency,
   });
 
   final UpdateStatus status;
   final VoidCallback onUpdate;
+
+  /// Jalan ke nomor darurat; keselamatan warga tidak boleh ikut terkunci.
+  final VoidCallback? onOpenEmergency;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +60,10 @@ class UpdateRequiredScreen extends StatelessWidget {
                       child: const Text('Perbarui sekarang', style: TextStyle(fontSize: 18)),
                     ),
                   ),
+                  if (onOpenEmergency != null) ...[
+                    const SizedBox(height: 28),
+                    EmergencyBanner(onTap: onOpenEmergency!),
+                  ],
                 ],
               ),
             ),

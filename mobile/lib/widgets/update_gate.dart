@@ -4,8 +4,10 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../config.dart';
 import '../models/update_status.dart';
+import '../screens/emergency_screen.dart';
 import '../screens/update_required_screen.dart';
 import '../services/api_client.dart';
+import '../services/emergency_repository.dart';
 
 /// Membuka tautan unduhan; true bila berhasil dibuka.
 typedef UrlOpener = Future<bool> Function(Uri uri);
@@ -14,7 +16,7 @@ Future<bool> _launchExternally(Uri uri) => launchUrl(uri, mode: LaunchMode.exter
 
 /// Membungkus layar utama: memeriksa versi saat aplikasi dibuka.
 ///
-/// - Update **wajib**: menampilkan [UpdateRequiredScreen]; aplikasi tidak bisa dipakai.
+/// - Update **wajib**: menampilkan [UpdateRequiredScreen]; aplikasi tidak bisa dipakai, kecuali nomor darurat.
 /// - Update **opsional**: aplikasi jalan dan muncul dialog "Pembaruan tersedia" yang bisa ditutup.
 /// - Gagal memeriksa (offline/server bermasalah): **lanjut** supaya server yang mati tidak mengunci semua pengguna.
 /// - Build pengembangan ([currentBuild] <= 0) atau platform selain Android/iOS: tidak diperiksa.
@@ -23,6 +25,7 @@ class UpdateGate extends StatefulWidget {
     super.key,
     required this.api,
     required this.child,
+    this.emergency,
     this.currentBuild = appBuildNumber,
     this.platform,
     this.openUrl = _launchExternally,
@@ -30,6 +33,9 @@ class UpdateGate extends StatefulWidget {
 
   final ApiClient api;
   final Widget child;
+
+  /// Bila diisi, nomor darurat tetap bisa dibuka dari layar wajib update.
+  final EmergencyRepository? emergency;
   final int currentBuild;
 
   /// 'android' atau 'ios'. Bila null, ditentukan dari sistem operasi perangkat.
@@ -62,6 +68,10 @@ class _UpdateGateState extends State<UpdateGate> {
     final platform = _platform;
     if (widget.currentBuild > 0 && platform != null) {
       _check = widget.api.checkAppVersion(platform: platform, build: widget.currentBuild);
+      // Layar utama tidak dibangun saat terkunci, jadi salinan nomor darurat diperbarui dari sini.
+      _check!.then<void>((status) {
+        if (status.updateRequired) widget.emergency?.prefetch();
+      }, onError: (Object _) {});
     }
   }
 
@@ -73,6 +83,10 @@ class _UpdateGateState extends State<UpdateGate> {
         const SnackBar(content: Text('Tautan pembaruan tidak dapat dibuka.')),
       );
     }
+  }
+
+  void _openEmergency(EmergencyRepository repository) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EmergencyScreen(repository: repository)));
   }
 
   void _showOptionalDialog(UpdateStatus status) {
@@ -132,7 +146,12 @@ class _UpdateGateState extends State<UpdateGate> {
         final status = snapshot.data;
         if (snapshot.hasError || status == null) return widget.child; // gagal memeriksa: lanjut
         if (status.updateRequired) {
-          return UpdateRequiredScreen(status: status, onUpdate: () => _openUpdate(status));
+          final emergency = widget.emergency;
+          return UpdateRequiredScreen(
+            status: status,
+            onUpdate: () => _openUpdate(status),
+            onOpenEmergency: emergency == null ? null : () => _openEmergency(emergency),
+          );
         }
         if (status.updateAvailable) _showOptionalDialog(status);
         return widget.child;

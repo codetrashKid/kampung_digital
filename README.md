@@ -94,7 +94,7 @@ Tanpa `DATABASE_URL`, aplikasi tetap berjalan dan menampilkan petunjuk pengatura
 ## Rilis aplikasi dan update wajib
 
 Aplikasi mobile menanyakan server setiap dibuka (`GET /api/v1/app-version?platform=android&build=12`).
-- Ada rilis **wajib** yang lebih baru: layar aplikasi terkunci sampai pengguna menekan "Perbarui sekarang" (membuka tautan unduhan).
+- Ada rilis **wajib** yang lebih baru: layar aplikasi terkunci sampai pengguna menekan "Perbarui sekarang" (membuka tautan unduhan). Nomor darurat tetap bisa dibuka dari layar itu.
 - Ada rilis **opsional**: muncul dialog "Pembaruan tersedia" yang bisa ditutup.
 - Server tidak terjangkau atau error: aplikasi **tetap jalan** (supaya server mati tidak mengunci semua orang). Build pengembangan (`flutter run` biasa, build 0) tidak diperiksa.
 

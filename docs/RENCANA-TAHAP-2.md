@@ -12,7 +12,8 @@ Status per 2 Desember 2026 (lihat "Catatan serah terima" tepat di bawah).
 - [ ] `npm run db:migrate` (pengembangan dan produksi) sebelum deploy.
 - [ ] Pengurus mengisi nomor asli dan mengetes tiap nomor.
 - [x] Layar di aplikasi mobile, tersimpan agar bisa dibuka tanpa internet.
-- [ ] Coba di perangkat: telepon, WhatsApp, dan mode pesawat.
+- [x] Nomor darurat tetap bisa dibuka di layar wajib update.
+- [ ] Coba di perangkat: telepon, WhatsApp, mode pesawat, dan layar wajib update.
 
 ### Dijeda 3 Desember 2026: CCTV sudah tampil di website (lanjutkan dari sini)
 
