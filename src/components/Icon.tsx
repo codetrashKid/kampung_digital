@@ -7,6 +7,7 @@ const PATHS: Record<string, React.ReactNode> = {
   flag: <path d="M5 21V4M5 4h12l-2 4 2 4H5" />,
   inbox: <path d="M3 13l3-8h12l3 8M3 13v6h18v-6M3 13h5l1 3h6l1-3h5" />,
   users: <path d="M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 11a3 3 0 100-6M18.5 14.3c2 .6 3.5 2.4 3.5 5.7" />,
+  call: <path d="M5 3h4l2 5-2.5 1.5a11 11 0 006 6L16 13l5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2z" />,
   phone: <path d="M8 3h8a1 1 0 011 1v16a1 1 0 01-1 1H8a1 1 0 01-1-1V4a1 1 0 011-1zM11 18h2" />,
   chart: <path d="M4 20V11M10 20V4M16 20v-6M22 20H2" />,
   logout: <path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9" />,

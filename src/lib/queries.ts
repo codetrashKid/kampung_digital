@@ -1,4 +1,5 @@
 import type { LatestRelease } from "./app-version";
+import type { EmergencyContact } from "./emergency";
 import { getDb } from "./db";
 
 export type Community = {
@@ -250,4 +251,13 @@ export async function getLatestReleaseAbove(platform: string, build: number): Pr
     order by r.build_number desc
     limit 1`;
   return rows[0] ?? null;
+}
+
+/** Nomor darurat dan penting yang aktif (tampil untuk umum). */
+export async function listEmergencyContacts(communityId: string) {
+  const sql = getDb();
+  return sql<EmergencyContact[]>`
+    select id, name, category, phone, has_whatsapp, note
+    from emergency_contacts where community_id = ${communityId} and is_active and deleted_at is null
+    order by sort_order, name limit 100`;
 }

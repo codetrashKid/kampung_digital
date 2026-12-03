@@ -74,3 +74,15 @@ CROSS JOIN communities c
 CROSS JOIN users u
 WHERE c.slug = 'contoh-kampung' AND u.phone = '+620000000001'
   AND NOT EXISTS (SELECT 1 FROM events e WHERE e.community_id = c.id AND e.title = v.title);
+
+-- Nomor penting contoh (nomor fiktif)
+INSERT INTO emergency_contacts (community_id, name, category, phone, note, sort_order)
+SELECT c.id, v.name, v.category, v.phone, v.note, v.sort_order
+FROM (VALUES
+  ('Pos satpam (contoh)', 'keamanan', '+620000000101', 'Jaga 24 jam', 10),
+  ('Klinik terdekat (contoh)', 'kesehatan', '+620000000102', 'Buka 08.00-20.00', 10),
+  ('Sekretariat RT (contoh)', 'pengurus', '+620000000103', NULL, 10)
+) AS v(name, category, phone, note, sort_order)
+CROSS JOIN communities c
+WHERE c.slug = 'contoh-kampung'
+  AND NOT EXISTS (SELECT 1 FROM emergency_contacts e WHERE e.community_id = c.id AND e.name = v.name);

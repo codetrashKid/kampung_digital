@@ -1,4 +1,5 @@
 import type { CameraInput } from "./cctv";
+import type { ContactInput } from "./emergency";
 import { getDb } from "./db";
 import { slugify, type AnnouncementInput, type BusinessInput, type EventInput, type ReleaseInput } from "./validation";
 
@@ -261,6 +262,52 @@ export async function softDeleteEvent(communityId: string, id: string): Promise<
   const sql = getDb();
   const rows = await sql`
     update events set deleted_at = now()
+    where community_id = ${communityId} and id = ${id} and deleted_at is null returning id`;
+  return rows.length > 0;
+}
+
+// ---------- Nomor darurat dan penting ----------
+
+export type AdminContact = ContactInput & { id: string };
+
+export async function adminListContacts(communityId: string) {
+  const sql = getDb();
+  return sql<AdminContact[]>`
+    select id, name, category, phone, has_whatsapp, note, sort_order, is_active
+    from emergency_contacts where community_id = ${communityId} and deleted_at is null
+    order by category, sort_order, name limit 200`;
+}
+
+export async function adminGetContact(communityId: string, id: string) {
+  const sql = getDb();
+  const rows = await sql<AdminContact[]>`
+    select id, name, category, phone, has_whatsapp, note, sort_order, is_active
+    from emergency_contacts where community_id = ${communityId} and id = ${id} and deleted_at is null limit 1`;
+  return rows[0] ?? null;
+}
+
+export async function createContact(communityId: string, createdBy: string, v: ContactInput): Promise<string> {
+  const sql = getDb();
+  const [row] = await sql<{ id: string }[]>`
+    insert into emergency_contacts (community_id, name, category, phone, has_whatsapp, note, sort_order, is_active, created_by)
+    values (${communityId}, ${v.name}, ${v.category}, ${v.phone}, ${v.has_whatsapp}, ${v.note}, ${v.sort_order}, ${v.is_active}, ${createdBy})
+    returning id`;
+  return row.id;
+}
+
+export async function updateContact(communityId: string, id: string, v: ContactInput): Promise<boolean> {
+  const sql = getDb();
+  const rows = await sql`
+    update emergency_contacts set name = ${v.name}, category = ${v.category}, phone = ${v.phone},
+      has_whatsapp = ${v.has_whatsapp}, note = ${v.note}, sort_order = ${v.sort_order}, is_active = ${v.is_active}
+    where community_id = ${communityId} and id = ${id} and deleted_at is null returning id`;
+  return rows.length > 0;
+}
+
+export async function softDeleteContact(communityId: string, id: string): Promise<boolean> {
+  const sql = getDb();
+  const rows = await sql`
+    update emergency_contacts set deleted_at = now()
     where community_id = ${communityId} and id = ${id} and deleted_at is null returning id`;
   return rows.length > 0;
 }

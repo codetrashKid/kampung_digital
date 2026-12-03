@@ -6,6 +6,9 @@ import {
   createAnnouncement,
   createBusiness,
   createCamera,
+  createContact,
+  softDeleteContact,
+  updateContact,
   softDeleteCamera,
   updateCamera,
   createEvent,
@@ -25,6 +28,7 @@ import {
   writeAudit,
 } from "@/lib/admin-queries";
 import { parseCamera } from "@/lib/cctv";
+import { parseContact } from "@/lib/emergency";
 import { parseMuteDays } from "@/lib/chat";
 import { deleteMessage, getMessageSender, muteUser, resolveMessageReports, unmuteUser } from "@/lib/chat-queries";
 import { endSession, isAuthConfigured, loadAdmin, requireAdmin, requireSuperAdmin, startSession } from "@/lib/auth";
@@ -401,6 +405,37 @@ export async function deleteEventAction(id: string): Promise<void> {
   if (!(await softDeleteEvent(community.id, id))) notFound();
   await writeAudit(community.id, user.id, "event.delete", "event", id);
   redirect("/admin/agenda?pesan=dihapus");
+}
+
+// ---------- Nomor darurat dan penting ----------
+
+export async function saveContactAction(id: string | null, _prev: FormState, formData: FormData): Promise<FormState> {
+  const { user, community } = await requireAdmin();
+  if (id) requireId(id);
+  const parsed = parseContact(formData);
+  if (!parsed.ok) return { errors: parsed.errors };
+  try {
+    let entityId = id;
+    if (id) {
+      if (!(await updateContact(community.id, id, parsed.value))) notFound();
+    } else {
+      entityId = await createContact(community.id, user.id, parsed.value);
+    }
+    await writeAudit(community.id, user.id, id ? "contact.update" : "contact.create", "emergency_contact", entityId!);
+  } catch (err) {
+    if (isNextControl(err)) throw err;
+    console.error(err);
+    return { errors: [GENERIC_ERROR] };
+  }
+  redirect("/admin/darurat?pesan=tersimpan");
+}
+
+export async function deleteContactAction(id: string): Promise<void> {
+  const { user, community } = await requireAdmin();
+  requireId(id);
+  if (!(await softDeleteContact(community.id, id))) notFound();
+  await writeAudit(community.id, user.id, "contact.delete", "emergency_contact", id);
+  redirect("/admin/darurat?pesan=dihapus");
 }
 
 // ---------- CCTV ----------

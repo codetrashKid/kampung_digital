@@ -383,3 +383,16 @@ table.table { width: 100%; border-collapse: collapse; font-size: 0.96rem; }
 .report-photos img { width: 120px; height: 120px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line-strong); display: block; }
 .photo-picker .photo-item { position: relative; }
 .photo-picker .photo-item button { position: absolute; top: 4px; right: 4px; min-width: 32px; min-height: 32px; border-radius: 999px; border: 0; background: rgba(0,0,0,.65); color: #fff; font-size: 18px; line-height: 1; cursor: pointer; }
+
+/* ---------- Nomor darurat dan penting ---------- */
+.emergency-banner { display: flex; align-items: center; gap: 14px; margin: 20px 0 0; padding: 16px 18px; background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); border-radius: var(--radius); text-decoration: none; font-weight: 800; font-size: 1.08rem; }
+.emergency-banner small { display: block; font-weight: 500; font-size: 0.9rem; color: var(--text); }
+.contact-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.contact { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+.contact.urgent { border-color: var(--danger); border-left-width: 6px; }
+.contact h3 { margin: 0; font-size: 1.15rem; }
+.contact p { margin: 2px 0 0; }
+.contact-number { font-size: 1.4rem; font-weight: 800; letter-spacing: 0.02em; }
+.contact-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn-call { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; min-width: 150px; font-size: 1.08rem; }
+@media (max-width: 560px) { .contact-actions { width: 100%; } .contact-actions .btn-call { flex: 1; } }

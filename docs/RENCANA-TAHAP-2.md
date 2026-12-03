@@ -6,6 +6,25 @@ Status per 2 Desember 2026 (lihat "Catatan serah terima" tepat di bawah).
 
 ## Catatan serah terima (baca ini dulu)
 
+### Nomor darurat dan penting (3 Desember 2026)
+
+- [x] Web: `/darurat`, `/admin/darurat`, API `GET /api/v1/emergency-contacts`, migrasi `0014`.
+- [ ] `npm run db:migrate` (pengembangan dan produksi) sebelum deploy.
+- [ ] Pengurus mengisi nomor asli dan mengetes tiap nomor.
+- [ ] Layar di aplikasi mobile (sebaiknya tersimpan agar bisa dibuka tanpa internet).
+
+### Dijeda 3 Desember 2026: CCTV sudah tampil di website (lanjutkan dari sini)
+
+Siaran lewat Tailscale Serve (`https`) tampil di pemutar tertanam (dikonfirmasi pemilik). Commit `512af75`. Sisa di PC rumah, ikuti [PANDUAN-CCTV-TAILSCALE.md](PANDUAN-CCTV-TAILSCALE.md):
+
+- [ ] MediaMTX jalan otomatis (bagian F, belum diuji).
+- [ ] PC tidak sleep; Tailscale *Run unattended* dan *Disable key expiry*.
+- [ ] IP kamera dibuat tetap di router.
+- [ ] Pastikan `tailscale serve status` menunjukkan *tailnet only* (Funnel mati).
+- [ ] Restart PC, lalu tes dari HP dengan data seluler.
+- [ ] Opsional: rekaman dan hapus otomatis (bagian G, belum diuji; cek sisa disk).
+- [ ] Opsional: sinkron pengaturan rekam dari website ke PC rumah (belum diputuskan).
+
 ### Dijeda 2 Desember 2026: data privat warga dan CCTV (lanjutkan dari sini)
 
 **Keadaan:** kode kedua fitur sudah di-commit. `npm run typecheck`, 218 tes, dan build lolos. Migrasi `0012` dan `0013` sudah diterapkan ke database pengembangan (2 Des 2026); belum dicoba dengan kamera.
@@ -21,10 +40,10 @@ Status per 2 Desember 2026 (lihat "Catatan serah terima" tepat di bawah).
 - [ ] `npm run db:migrate` di database produksi (bila terpisah) **sebelum deploy** (hapus akun dan atur ulang sandi memakai tabel baru).
 - [x] Kedua fitur dicoba di browser (dikonfirmasi pemilik, 2 Des 2026), lalu di-commit.
 - [x] (Berhasil, codec H264, dikonfirmasi pemilik 2 Des 2026) Tes RTSP kamera EZVIZ rumah di VLC (aktifkan RTSP di aplikasi EZVIZ; kode verifikasi jangan ditulis di repo atau chat). Tipe kamera: EZVIZ C6N, `CS-C6N`, versi `B0-1G2WF`.
-- [ ] Pasang MediaMTX di komputer rumah dan uji siaran, rekaman, serta hapus otomatis.
+- [ ] Pasang MediaMTX di komputer rumah dan uji siaran (berhasil, 3 Des 2026), rekaman, serta hapus otomatis (belum).
 - [ ] Sinkron otomatis pengaturan web ke MediaMTX (belum dibuat; sekarang disalin manual).
 - [x] Akses dari luar rumah: **Tailscale** (dipilih pemilik, 3 Des 2026). Langkahnya di [PANDUAN-CCTV-TAILSCALE.md](PANDUAN-CCTV-TAILSCALE.md).
-- [ ] Di PC rumah: pasang MediaMTX dan Tailscale, atur firewall, uji dari laptop kantor (ikuti panduan).
+- [x] Di PC rumah: MediaMTX dan Tailscale terpasang, siaran tampil di website (dikonfirmasi pemilik, 3 Des 2026).
 - [ ] Putuskan komputer yang menyala 24 jam dan kapasitas disk (1 Mbps, 7 hari: sekitar 76 GB per kamera).
 - [ ] Belum ada di mobile: data privat dan CCTV.
 - [x] Tujuan pengumpulan NIK/KK (dijawab pemilik, 2 Des 2026): pencatatan saja. Perlu ditinjau lagi untuk UU PDP.

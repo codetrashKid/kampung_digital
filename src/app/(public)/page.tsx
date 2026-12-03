@@ -68,6 +68,11 @@ export default async function HomePage() {
           ))}
         </nav>
 
+        <Link href="/darurat" className="emergency-banner">
+          <Icon name="call" size={26} />
+          <span>Nomor darurat dan penting<small>Satpam, kesehatan, pengurus</small></span>
+        </Link>
+
         {categories.length > 0 && (
           <section className="section">
             <div className="section-head"><h2>Cari berdasarkan kategori</h2></div>
