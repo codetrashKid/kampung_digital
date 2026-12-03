@@ -79,10 +79,11 @@ export async function writeAudit(
 
 export async function adminCounts(communityId: string) {
   const sql = getDb();
-  const [row] = await sql<{ businesses: number; draft: number; announcements: number; events: number; reports_new: number }[]>`
+  const [row] = await sql<{ businesses: number; draft: number; announcements: number; events: number; reports_new: number; businesses_pending: number }[]>`
     select
       (select count(*)::int from businesses where community_id = ${communityId} and deleted_at is null and status = 'active') as businesses,
-      (select count(*)::int from businesses where community_id = ${communityId} and deleted_at is null and status in ('draft','pending')) as draft,
+      (select count(*)::int from businesses where community_id = ${communityId} and deleted_at is null and status = 'draft') as draft,
+      (select count(*)::int from businesses where community_id = ${communityId} and deleted_at is null and status = 'pending') as businesses_pending,
       (select count(*)::int from announcements where community_id = ${communityId} and deleted_at is null and status = 'active') as announcements,
       (select count(*)::int from events where community_id = ${communityId} and deleted_at is null and status = 'active' and starts_at >= now()) as events,
       (select count(*)::int from reports where community_id = ${communityId} and deleted_at is null and status = 'baru') as reports_new`;
@@ -125,7 +126,7 @@ export async function adminGetBusiness(communityId: string, id: string) {
   return rows[0] ?? null;
 }
 
-async function uniqueBusinessSlug(communityId: string, name: string): Promise<string> {
+export async function uniqueBusinessSlug(communityId: string, name: string): Promise<string> {
   const sql = getDb();
   const base = slugify(name) || "usaha";
   const rows = await sql<{ slug: string }[]>`
@@ -169,6 +170,35 @@ export async function softDeleteBusiness(communityId: string, id: string): Promi
   const rows = await sql`
     update businesses set deleted_at = now()
     where community_id = ${communityId} and id = ${id} and deleted_at is null returning id`;
+  return rows.length > 0;
+}
+
+export type BusinessReview = AdminBusiness & {
+  owner_name: string;
+  rejection_reason: string | null;
+  /** Penanda isi yang sedang dilihat pengurus. */
+  version: string;
+};
+
+export async function adminGetBusinessReview(communityId: string, id: string) {
+  const sql = getDb();
+  const rows = await sql<BusinessReview[]>`
+    select b.id, b.slug, b.name, b.description, b.address, b.phone_wa, b.status, b.category_id, c.name as category_name,
+           b.updated_at, u.full_name as owner_name, b.rejection_reason, b.updated_at::text as version
+    from businesses b join categories c on c.id = b.category_id join users u on u.id = b.owner_id
+    where b.community_id = ${communityId} and b.id = ${id} and b.deleted_at is null
+    limit 1`;
+  return rows[0] ?? null;
+}
+
+/** Setujui (reason null) atau tolak. False bila sudah tidak menunggu atau isinya berubah sejak dilihat. */
+export async function reviewBusiness(communityId: string, id: string, reviewerId: string, version: string, reason: string | null) {
+  const sql = getDb();
+  const rows = await sql`
+    update businesses set status = ${reason === null ? "active" : "rejected"}::publish_status, rejection_reason = ${reason},
+      reviewed_at = now(), reviewed_by = ${reviewerId}
+    where community_id = ${communityId} and id = ${id} and deleted_at is null and status = 'pending' and updated_at::text = ${version}
+    returning id`;
   return rows.length > 0;
 }
 

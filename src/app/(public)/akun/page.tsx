@@ -63,6 +63,12 @@ export default async function AccountPage({ searchParams }: Props) {
       </section>
 
       <section className="section">
+        <h2>Usaha saya</h2>
+        <p className="muted small">Daftarkan usaha atau jasa Anda agar mudah ditemukan tetangga.</p>
+        <p><Link href="/akun/usaha" className="btn btn-light btn-sm">Kelola usaha saya</Link></p>
+      </section>
+
+      <section className="section">
         <h2>Data privat</h2>
         <p className="muted small">NIK dan nomor KK (opsional), tidak ditampilkan kepada pengurus.</p>
         <p><Link href="/akun/data-privat" className="btn btn-light btn-sm">Kelola data privat</Link></p>

@@ -57,6 +57,15 @@ export async function listCategories(): Promise<Category[]> {
     where is_active order by sort_order, name`;
 }
 
+/**
+ * Syarat tambahan agar usaha tampil untuk umum (tabel dialiaskan `b`): tidak disembunyikan pemilik, dan usaha
+ * yang didaftarkan warga hanya tampil selama pemiliknya anggota aktif.
+ */
+function publiclyVisible(sql: ReturnType<typeof getDb>) {
+  return sql`not b.owner_hidden and (not b.self_registered or exists (
+    select 1 from community_members m where m.community_id = b.community_id and m.user_id = b.owner_id and m.status = 'active'))`;
+}
+
 export async function listBusinesses(opts: {
   communityId: string;
   q?: string;
@@ -75,6 +84,7 @@ export async function listBusinesses(opts: {
     where b.community_id = ${opts.communityId}
       and b.status = 'active'
       and b.deleted_at is null
+      and ${publiclyVisible(sql)}
       ${q ? sql`and b.name ilike ${"%" + q + "%"}` : sql``}
       ${opts.categorySlug ? sql`and c.slug = ${opts.categorySlug}` : sql``}
     order by b.rating_count desc, b.name
@@ -91,7 +101,7 @@ export async function getBusiness(communityId: string, slug: string) {
     from businesses b
     join categories c on c.id = b.category_id
     where b.community_id = ${communityId} and b.slug = ${slug}
-      and b.status = 'active' and b.deleted_at is null
+      and b.status = 'active' and b.deleted_at is null and ${publiclyVisible(sql)}
     limit 1`;
   if (!rows[0]) return null;
   const business = { ...rows[0], rating_avg: Number(rows[0].rating_avg) } as unknown as Business;
@@ -140,7 +150,7 @@ export async function listCategoriesWithCount(communityId: string): Promise<(Cat
     select c.id, c.slug, c.name, c.icon,
            (select count(*)::int from businesses b
              where b.category_id = c.id and b.community_id = ${communityId}
-               and b.status = 'active' and b.deleted_at is null) as total
+               and b.status = 'active' and b.deleted_at is null and ${publiclyVisible(sql)}) as total
     from categories c
     where c.is_active
     order by c.sort_order, c.name`;

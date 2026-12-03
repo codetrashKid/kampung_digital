@@ -7,6 +7,7 @@ import {
   createBusiness,
   createCamera,
   createContact,
+  reviewBusiness,
   softDeleteContact,
   updateContact,
   softDeleteCamera,
@@ -29,6 +30,7 @@ import {
 } from "@/lib/admin-queries";
 import { parseCamera } from "@/lib/cctv";
 import { parseContact } from "@/lib/emergency";
+import { parseRejectionReason } from "@/lib/my-business";
 import { parseMuteDays } from "@/lib/chat";
 import { deleteMessage, getMessageSender, muteUser, resolveMessageReports, unmuteUser } from "@/lib/chat-queries";
 import { endSession, isAuthConfigured, loadAdmin, requireAdmin, requireSuperAdmin, startSession } from "@/lib/auth";
@@ -405,6 +407,38 @@ export async function deleteEventAction(id: string): Promise<void> {
   if (!(await softDeleteEvent(community.id, id))) notFound();
   await writeAudit(community.id, user.id, "event.delete", "event", id);
   redirect("/admin/agenda?pesan=dihapus");
+}
+
+// ---------- Persetujuan usaha warga ----------
+
+const STALE_REVIEW = "Usaha ini sudah diperiksa atau baru diubah pemiliknya. Muat ulang halaman, lalu periksa lagi.";
+
+export async function approveBusinessAction(id: string, version: string, _prev: FormState): Promise<FormState> {
+  const { user, community } = await requireAdmin();
+  requireId(id);
+  try {
+    if (!(await reviewBusiness(community.id, id, user.id, version, null))) return { errors: [STALE_REVIEW] };
+    await writeAudit(community.id, user.id, "business.approve", "business", id);
+  } catch (err) {
+    console.error(err);
+    return { errors: [GENERIC_ERROR] };
+  }
+  redirect("/admin/usaha?status=pending&pesan=disetujui");
+}
+
+export async function rejectBusinessAction(id: string, version: string, _prev: FormState, formData: FormData): Promise<FormState> {
+  const { user, community } = await requireAdmin();
+  requireId(id);
+  const parsed = parseRejectionReason(formData);
+  if (!parsed.ok) return { errors: parsed.errors };
+  try {
+    if (!(await reviewBusiness(community.id, id, user.id, version, parsed.value))) return { errors: [STALE_REVIEW] };
+    await writeAudit(community.id, user.id, "business.reject", "business", id);
+  } catch (err) {
+    console.error(err);
+    return { errors: [GENERIC_ERROR] };
+  }
+  redirect("/admin/usaha?status=pending&pesan=ditolak");
 }
 
 // ---------- Nomor darurat dan penting ----------

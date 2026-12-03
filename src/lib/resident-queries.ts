@@ -1,3 +1,4 @@
+import { MAX_BUSINESSES_PER_RESIDENT, type MyBusinessInput } from "./my-business";
 import { createHash } from "node:crypto";
 import { getDb } from "./db";
 import { generateInviteCode, isInviteUsable, THROTTLE, type MemberRole, type ProfileInput } from "./resident";
@@ -183,6 +184,7 @@ export async function anonymizeAccount(userId: string): Promise<void> {
     await tx`delete from residents where user_id = ${userId}`;
     await tx`delete from resident_private_data where user_id = ${userId}`;
     await tx`delete from device_tokens where user_id = ${userId}`;
+    await tx`update businesses set owner_hidden = true, phone_wa = null, phone_consent_at = null where owner_id = ${userId} and self_registered`;
     await tx`update community_members set status = 'suspended' where user_id = ${userId}`;
     await tx`
       update users set full_name = 'Warga (akun dihapus)', phone = ${"dihapus-" + userId}, email = null,
@@ -342,3 +344,81 @@ export async function setInviteActive(communityId: string, id: string, active: b
 }
 
 export { THROTTLE };
+
+// ---------- Usaha milik warga ----------
+// Semua query difilter community_id DAN owner_id agar warga hanya menyentuh usahanya sendiri.
+
+export type MyBusiness = MyBusinessInput & {
+  id: string;
+  status: string;
+  owner_hidden: boolean;
+  rejection_reason: string | null;
+  category_name: string;
+};
+
+export async function listMyBusinesses(communityId: string, ownerId: string) {
+  const sql = getDb();
+  return sql<MyBusiness[]>`
+    select b.id, b.name, b.category_id, c.name as category_name, b.description, b.address, b.phone_wa,
+           b.status, b.owner_hidden, b.rejection_reason
+    from businesses b join categories c on c.id = b.category_id
+    where b.community_id = ${communityId} and b.owner_id = ${ownerId} and b.self_registered and b.deleted_at is null
+    order by b.created_at limit 50`;
+}
+
+export async function getMyBusiness(communityId: string, ownerId: string, id: string) {
+  const rows = await listMyBusinesses(communityId, ownerId);
+  return rows.find((b) => b.id === id) ?? null;
+}
+
+/** Mendaftarkan usaha berstatus menunggu; null bila batas jumlah per warga sudah tercapai. */
+export async function createMyBusiness(communityId: string, ownerId: string, slug: string, v: MyBusinessInput): Promise<string | null> {
+  const sql = getDb();
+  return sql.begin(async (tx) => {
+    // Kunci per warga agar kiriman bersamaan tidak melewati batas.
+    await tx`select pg_advisory_xact_lock(hashtext(${"usaha:" + ownerId}))`;
+    const [{ n }] = await tx<{ n: number }[]>`
+      select count(*)::int as n from businesses
+      where community_id = ${communityId} and owner_id = ${ownerId} and self_registered and deleted_at is null`;
+    if (n >= MAX_BUSINESSES_PER_RESIDENT) return null;
+    const [row] = await tx<{ id: string }[]>`
+      insert into businesses (community_id, owner_id, category_id, slug, name, description, phone_wa, address, status, self_registered, phone_consent_at)
+      values (${communityId}, ${ownerId}, ${v.category_id}, ${slug}, ${v.name}, ${v.description}, ${v.phone_wa}, ${v.address},
+              'pending', true, case when ${v.phone_wa}::text is null then null else now() end)
+      returning id`;
+    return row.id;
+  });
+}
+
+/** Menyimpan perubahan pemilik dan mengembalikan usaha ke antrean pemeriksaan. */
+export async function resubmitMyBusiness(communityId: string, ownerId: string, id: string, v: MyBusinessInput): Promise<boolean> {
+  const sql = getDb();
+  const rows = await sql`
+    update businesses set category_id = ${v.category_id}, name = ${v.name}, description = ${v.description},
+      address = ${v.address},
+      phone_consent_at = case when ${v.phone_wa}::text is null then null
+                              when phone_wa is not distinct from ${v.phone_wa}::text then coalesce(phone_consent_at, now())
+                              else now() end,
+      phone_wa = ${v.phone_wa}, status = 'pending', rejection_reason = null, reviewed_at = null, reviewed_by = null
+    where community_id = ${communityId} and owner_id = ${ownerId} and id = ${id} and self_registered and deleted_at is null
+    returning id`;
+  return rows.length > 0;
+}
+
+export async function setMyBusinessHidden(communityId: string, ownerId: string, id: string, hidden: boolean): Promise<boolean> {
+  const sql = getDb();
+  const rows = await sql`
+    update businesses set owner_hidden = ${hidden}
+    where community_id = ${communityId} and owner_id = ${ownerId} and id = ${id} and self_registered and deleted_at is null
+    returning id`;
+  return rows.length > 0;
+}
+
+export async function deleteMyBusiness(communityId: string, ownerId: string, id: string): Promise<boolean> {
+  const sql = getDb();
+  const rows = await sql`
+    update businesses set deleted_at = now()
+    where community_id = ${communityId} and owner_id = ${ownerId} and id = ${id} and self_registered and deleted_at is null
+    returning id`;
+  return rows.length > 0;
+}

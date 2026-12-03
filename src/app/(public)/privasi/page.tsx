@@ -39,6 +39,13 @@ export default function PrivacyPage() {
         <li>Nomor HP dan sandi Anda tidak ditampilkan ke warga lain. Data tidak dijual atau dibagikan ke pihak ketiga untuk iklan.</li>
       </ul>
 
+      <h2>Usaha yang Anda daftarkan</h2>
+      <p>
+        Nama usaha, kategori, deskripsi, alamat, dan nomor WhatsApp (hanya bila Anda mengisi dan menyetujuinya) tampil untuk umum
+        setelah disetujui pengurus. Anda dapat menyembunyikan atau menghapusnya kapan saja. Bila Anda menghapus akun, usaha itu
+        disembunyikan dan nomor WhatsApp-nya dikosongkan.
+      </p>
+
       <h2>CCTV lingkungan</h2>
       <p>
         Bila lingkungan memakai CCTV, siaran dikelola dari panel dan hanya untuk pengurus. Rekaman, bila diaktifkan, disimpan pada

@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Usaha & Jasa" };
 
 type Props = { searchParams: Promise<{ q?: string; status?: string; pesan?: string }> };
 
-const STATUS_FILTERS = ["active", "draft", "archived"];
+const STATUS_FILTERS = ["pending", "active", "draft", "rejected", "archived"];
 
 export default async function AdminBusinessesPage({ searchParams }: Props) {
   const { community } = await requireAdmin();
@@ -26,14 +26,20 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
         <h1>Usaha &amp; Jasa</h1>
         <Link href="/admin/usaha/baru" className="btn">+ Tambah usaha</Link>
       </div>
-      {pesan && <div className="alert alert-ok" role="status">{pesan === "dihapus" ? "Usaha dihapus." : "Perubahan disimpan."}</div>}
+      {pesan && (
+        <div className="alert alert-ok" role="status">
+          {pesan === "dihapus" ? "Usaha dihapus." : pesan === "disetujui" ? "Usaha disetujui dan sudah tayang." : pesan === "ditolak" ? "Usaha ditolak." : "Perubahan disimpan."}
+        </div>
+      )}
 
       <form className="filters" action="/admin/usaha">
         <input name="q" defaultValue={q ?? ""} placeholder="Cari nama usaha…" aria-label="Cari" />
         <select name="status" defaultValue={status ?? ""} aria-label="Status">
           <option value="">Semua status</option>
+          <option value="pending">Menunggu persetujuan</option>
           <option value="active">Tayang</option>
           <option value="draft">Draf</option>
+          <option value="rejected">Ditolak</option>
           <option value="archived">Diarsipkan</option>
         </select>
         <button className="btn btn-light btn-sm" type="submit">Terapkan</button>
@@ -55,8 +61,12 @@ export default async function AdminBusinessesPage({ searchParams }: Props) {
                   <td><StatusPill status={b.status} /></td>
                   <td>
                     <div className="row-actions">
-                      <Link href={`/admin/usaha/${b.id}`} className="btn btn-light btn-sm">Ubah</Link>
-                      {b.status === "active" ? (
+                      {b.status === "pending" || b.status === "rejected" ? (
+                        <Link href={`/admin/usaha/${b.id}/tinjau`} className="btn btn-sm">Tinjau</Link>
+                      ) : (
+                        <Link href={`/admin/usaha/${b.id}`} className="btn btn-light btn-sm">Ubah</Link>
+                      )}
+                      {b.status === "pending" || b.status === "rejected" ? null : b.status === "active" ? (
                         <form action={setBusinessStatusAction.bind(null, b.id, "draft")}>
                           <button type="submit" className="btn btn-light btn-sm">Sembunyikan</button>
                         </form>

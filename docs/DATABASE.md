@@ -76,6 +76,7 @@ Web berjalan di Vercel, database di layanan Postgres terkelola yang punya paket 
 | `0006_residents.sql` | `invite_codes` (kode undangan), `residents` (profil warga per lingkungan, persetujuan data), `auth_attempts` (pembatasan percobaan login; hanya hash) |
 | `0007_chat.sql` | `chat_channels` (saluran sistem + grup), `chat_members` (keanggotaan grup, penanda dibaca), `chat_messages` (kursor `seq`), `chat_message_reports`; tipe `chat_channel_kind` |
 | `0008_chat_group_code.sql` | `chat_channels.join_code` (kode gabung grup, unik) |
+| `0015_business_self_registration.sql` | `businesses` + `self_registered`, `owner_hidden`, `rejection_reason`, `reviewed_at`, `reviewed_by`, `phone_consent_at`; indeks pemilik |
 | `0014_emergency_contacts.sql` | `emergency_contacts` (nomor darurat dan penting per lingkungan, tampil untuk umum; kategori, urutan, soft delete) |
 | `0013_cctv_cameras.sql` | `cctv_cameras` (daftar kamera per lingkungan, alamat tonton, pilihan rekam, masa simpan; tanpa video dan tanpa sandi kamera; soft delete) |
 | `0012_resident_private_data.sql` | `resident_private_data` (NIK dan nomor KK warga sebagai teks sandi AES-256-GCM; kunci di env, bukan database; dihapus permanen, tanpa soft delete) |

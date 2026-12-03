@@ -6,6 +6,8 @@ Status per 2 Desember 2026 (lihat "Catatan serah terima" tepat di bawah).
 
 ## Catatan serah terima (baca ini dulu)
 
+Pendaftaran usaha oleh warga: lihat [RENCANA-PENDAFTARAN-USAHA.md](RENCANA-PENDAFTARAN-USAHA.md) (tahap 1 selesai dikodekan; migrasi `0015` perlu dijalankan sebelum deploy).
+
 ### Nomor darurat dan penting (3 Desember 2026)
 
 - [x] Web: `/darurat`, `/admin/darurat`, API `GET /api/v1/emergency-contacts`, migrasi `0014`.

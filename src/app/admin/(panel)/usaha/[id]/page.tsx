@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import BusinessForm from "@/components/admin/BusinessForm";
 import { adminGetBusiness } from "@/lib/admin-queries";
 import { requireAdmin } from "@/lib/auth";
@@ -16,6 +16,8 @@ export default async function EditBusinessPage({ params }: Props) {
   if (!isUuid(id)) notFound();
   const [business, categories] = await Promise.all([adminGetBusiness(community.id, id), listCategories()]);
   if (!business) notFound();
+  // Form ubah tidak mengenal status ini; tanpa pengalihan, menyimpan bisa menayangkan usaha tanpa pemeriksaan.
+  if (business.status === "pending" || business.status === "rejected") redirect(`/admin/usaha/${id}/tinjau`);
   return (
     <>
       <div className="page-head"><h1>Ubah usaha</h1></div>

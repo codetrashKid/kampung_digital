@@ -11,6 +11,13 @@ const ACTION_LABELS: Record<string, string> = {
   "business.update": "mengubah usaha",
   "business.status": "mengubah status usaha",
   "business.delete": "menghapus usaha",
+  "business.submit": "mendaftarkan usaha",
+  "business.resubmit": "mengajukan ulang usaha",
+  "business.approve": "menyetujui usaha",
+  "business.reject": "menolak usaha",
+  "business.owner_hide": "menyembunyikan usahanya",
+  "business.owner_show": "menampilkan lagi usahanya",
+  "business.owner_delete": "menghapus usahanya",
   "announcement.create": "menambah pengumuman",
   "announcement.update": "mengubah pengumuman",
   "announcement.delete": "menghapus pengumuman",
@@ -31,10 +38,11 @@ const ACTION_LABELS: Record<string, string> = {
   "event.delete": "menghapus agenda",
 };
 
-const STATS: { key: "reports_new" | "businesses" | "draft" | "announcements" | "events"; label: string; href: string; icon: IconName; tone: string }[] = [
+const STATS: { key: "reports_new" | "businesses_pending" | "businesses" | "draft" | "announcements" | "events"; label: string; href: string; icon: IconName; tone: string }[] = [
   { key: "reports_new", label: "Laporan baru", href: "/admin/laporan?status=baru", icon: "flag", tone: "tone-rose" },
+  { key: "businesses_pending", label: "Usaha menunggu persetujuan", href: "/admin/usaha?status=pending", icon: "store", tone: "tone-amber" },
   { key: "businesses", label: "Usaha tayang", href: "/admin/usaha?status=active", icon: "store", tone: "tone-green" },
-  { key: "draft", label: "Usaha draf / menunggu", href: "/admin/usaha?status=draft", icon: "edit", tone: "tone-amber" },
+  { key: "draft", label: "Usaha draf", href: "/admin/usaha?status=draft", icon: "edit", tone: "tone-amber" },
   { key: "announcements", label: "Pengumuman tayang", href: "/admin/pengumuman", icon: "megaphone", tone: "tone-blue" },
   { key: "events", label: "Agenda mendatang", href: "/admin/agenda", icon: "calendar", tone: "tone-green" },
 ];
